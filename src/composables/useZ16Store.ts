@@ -12,7 +12,6 @@ import {
   setDoc,
   updateDoc,
   where,
-  writeBatch,
   type Timestamp,
 } from 'firebase/firestore';
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../firebase';
@@ -426,6 +425,32 @@ export async function updateGalleryImage(id: string, input: GalleryImageInput): 
   }
 }
 
+/**
+ * Replaces one of the site's own screens (RACK_SCREENS). The replacement is a gallery document with
+ * the screen's id: deleting it brings the original back.
+ */
+export async function saveScreenReplacement(screenId: string, input: GalleryImageInput): Promise<void> {
+  if (galleryImages.value.some((item) => item.id === screenId)) {
+    return updateGalleryImage(screenId, input);
+  }
+  const uid = auth.currentUser?.uid;
+  if (!uid || !isAdmin.value) {
+    throw new Error('Accesso Admin richiesto per sostituire le immagini.');
+  }
+  const normalized = normalizeGalleryPayload(input);
+  try {
+    await setDoc(doc(db, 'gallery_images', screenId), {
+      ...normalized,
+      createdBy: uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    await refreshGalleryImages();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `gallery_images/${screenId}`);
+  }
+}
+
 export async function deleteGalleryImage(id: string): Promise<void> {
   if (!auth.currentUser?.uid || !isAdmin.value) {
     throw new Error('Accesso Admin richiesto.');
@@ -527,103 +552,14 @@ export async function deleteDownloadItem(id: string): Promise<void> {
   }
 }
 
-export async function seedStarterDownloads(): Promise<void> {
-  const uid = auth.currentUser?.uid;
-  if (!uid || !isAdmin.value) {
-    throw new Error('Accesso Admin richiesto.');
-  }
-
-  const today = new Date().toISOString().slice(0, 10);
-  const starters: DownloadItemInput[] = [
-    {
-      title: 'SY.CORE Z-16 Standalone (Windows x64 — ASIO / WASAPI)',
-      version: 'v2.4.0',
-      category: 'Standalone App',
-      platform: 'Windows',
-      fileSize: '44.6 MB',
-      downloadUrl: 'https://releases.sycore-audio.example/z16/SYCORE-Z16-2.4.0-win64-setup.exe',
-      releaseNotes:
-        'Includes 4-point PolyBLEP oscillators, independent OSC B + PWM, ZDF LADDER 24 filter, 11-track Drum Machine, 16-channel Step Sequencer, and 3-Zone Keyboard Split.',
-      releaseDate: today,
-      sha256: '',
-      featured: true,
-      published: true,
-      sortOrder: 10,
-    },
-    {
-      title: 'SY.CORE Universal Bridge Plugin (VST3 / CLAP)',
-      version: 'v1.2.0',
-      category: 'Universal Bridge (VST3/CLAP)',
-      platform: 'Cross-Platform',
-      fileSize: '12.4 MB',
-      downloadUrl: 'https://releases.sycore-audio.example/bridge/SYCORE-Universal-Bridge-1.2.0.zip',
-      releaseNotes:
-        'Separate DAW companion plugin to host and synchronize SY.CORE Z-16 as a VST3 or CLAP instrument with 16-channel MIDI, DAW transport sync, and multi-out audio routing.',
-      releaseDate: today,
-      sha256: '',
-      featured: true,
-      published: true,
-      sortOrder: 20,
-    },
-    {
-      title: 'Z-16 Factory Sound Pack (00_Factory_Bank + Z16 Synth Kit)',
-      version: '2026.1',
-      category: 'Sound Pack (.z16)',
-      platform: 'Cross-Platform',
-      fileSize: '186.0 MB',
-      downloadUrl: 'https://releases.sycore-audio.example/packs/Z-16_Factory_2026.z16',
-      releaseNotes:
-        'Portable .z16 archive containing foundational Z-Plane morph pads, analog ladder basses, FM leads, and the synthesized 11-track Z16 Synth Kit for the Drum Machine.',
-      releaseDate: today,
-      sha256: '',
-      featured: false,
-      published: true,
-      sortOrder: 30,
-    },
-    {
-      title: 'SY.CORE Z-16 Updated User Manual & Drum Machine Spec',
-      version: 'Rev 2026',
-      category: 'Documentation',
-      platform: 'Cross-Platform',
-      fileSize: '142 KB',
-      downloadUrl: '/assets/aistudio/MANUAL_08eb2c2f.md',
-      releaseNotes:
-        'Complete 18-section reference manual covering Z-Plane filters, 24-slot Mod Matrix, Step Sequencer (SEQ), Drum Machine, 3-Zone Keyboard Split, and multi-out routing.',
-      releaseDate: today,
-      sha256: '',
-      featured: false,
-      published: true,
-      sortOrder: 40,
-    },
-  ];
-
-  const batch = writeBatch(db);
-  for (const item of starters) {
-    const docId = generateSafeDocId('dl');
-    batch.set(doc(db, 'downloads', docId), {
-      ...item,
-      createdBy: uid,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-  }
-
-  try {
-    await batch.commit();
-    await refreshDownloads();
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, 'downloads');
-  }
-}
-
 export function useZ16Store() {
   const publishedGalleryImages = computed(() =>
     galleryImages.value.filter((item) => item.published),
   );
 
   const allRackScreens = computed<RackScreen[]>(() => {
-    const customScreens: RackScreen[] = publishedGalleryImages.value.map((item) => ({
-      id: `custom-${item.id}`,
+    const toScreen = (item: GalleryImageDoc, id: string): RackScreen => ({
+      id,
       tabLabel: item.tabLabel,
       title: item.title,
       group: item.group,
@@ -638,9 +574,20 @@ export function useZ16Store() {
               { label: 'Module Group', value: item.group },
               { label: 'Source', value: 'Studio Gallery Upload' },
             ],
-    }));
-    return [...RACK_SCREENS, ...customScreens];
+    });
+    const uploaded = new Map(publishedGalleryImages.value.map((item) => [item.id, item]));
+    const screens = RACK_SCREENS.map((screen) => {
+      const replacement = uploaded.get(screen.id);
+      uploaded.delete(screen.id);
+      return replacement ? toScreen(replacement, screen.id) : screen;
+    });
+    return [...screens, ...[...uploaded.values()].map((item) => toScreen(item, `custom-${item.id}`))];
   });
+
+  /** One of the site's own screens, as replaced from the admin console. */
+  function rackScreen(id: string): RackScreen {
+    return allRackScreens.value.find((screen) => screen.id === id) ?? RACK_SCREENS[0];
+  }
 
   const publishedDownloads = computed(() =>
     downloads.value.filter((item) => item.published),
@@ -655,6 +602,7 @@ export function useZ16Store() {
     galleryImages,
     publishedGalleryImages,
     allRackScreens,
+    rackScreen,
     downloads,
     publishedDownloads,
     loadingGallery,
@@ -669,10 +617,10 @@ export function useZ16Store() {
     compressImageFile,
     createGalleryImage,
     updateGalleryImage,
+    saveScreenReplacement,
     deleteGalleryImage,
     createDownloadItem,
     updateDownloadItem,
     deleteDownloadItem,
-    seedStarterDownloads,
   };
 }

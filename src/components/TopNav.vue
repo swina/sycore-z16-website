@@ -6,8 +6,10 @@ const mobileOpen = ref(false);
 
 const navLinks = [
   { href: '#rack-views', label: 'Rack Views' },
-  { href: '#zplane-lab', label: 'Z-Plane Lab' },
-  { href: '#drum-machine', label: 'Drums & Split' },
+  { href: '#step-sequencer', label: 'Sequencer' },
+  { href: '#morph-lab', label: 'Morph Lab' },
+  { href: '#mod-matrix', label: 'Mod Matrix' },
+  { href: '#drum-machine', label: 'Drums' },
   { href: '#specifications', label: 'Specs' },
   { href: '#manual', label: 'Manual' },
 ];
@@ -28,8 +30,8 @@ function closeMobile() {
         SY.CORE <span class="text-amber-500">Z-16</span>
       </a>
 
-      <!-- Zone 2: 5 concise single-line navigation links -->
-      <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+      <!-- Zone 2: 7 concise single-line navigation links -->
+      <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-medium text-slate-300">
         <a
           v-for="link in navLinks"
           :key="link.href"
@@ -46,12 +48,12 @@ function closeMobile() {
           href="#download"
           class="hidden sm:inline-flex min-h-10 items-center justify-center rounded-md bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 transition-colors duration-150 hover:bg-amber-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 whitespace-nowrap shrink-0"
         >
-          Build &amp; Bridge
+          Download
         </a>
 
         <button
           type="button"
-          class="flex h-11 w-11 items-center justify-center rounded-md border border-slate-800 text-slate-300 transition-colors hover:bg-slate-900 hover:text-white focus-visible:outline-2 focus-visible:outline-amber-500 md:hidden"
+          class="flex h-11 w-11 items-center justify-center rounded-md border border-slate-800 text-slate-300 transition-colors hover:bg-slate-900 hover:text-white focus-visible:outline-2 focus-visible:outline-amber-500 lg:hidden"
           :aria-expanded="mobileOpen"
           aria-label="Toggle navigation menu"
           @click="mobileOpen = !mobileOpen"
@@ -65,7 +67,7 @@ function closeMobile() {
     <!-- Mobile navigation drawer -->
     <div
       v-if="mobileOpen"
-      class="border-t border-slate-800 bg-[#0B0F18] px-4 py-4 md:hidden"
+      class="border-t border-slate-800 bg-[#0B0F18] px-4 py-4 lg:hidden"
     >
       <nav class="flex flex-col space-y-1">
         <a
@@ -82,7 +84,7 @@ function closeMobile() {
           class="mt-2 flex min-h-11 items-center justify-center rounded-md bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-400"
           @click="closeMobile"
         >
-          Build &amp; Packs
+          Download
         </a>
       </nav>
     </div>

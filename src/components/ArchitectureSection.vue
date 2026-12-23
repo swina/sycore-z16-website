@@ -1,11 +1,15 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Maximize2 } from 'lucide-vue-next';
+import { useZ16Store } from '../composables/useZ16Store';
 
 const emit = defineEmits<{
   (e: 'inspect-image', payload: { src: string; title: string; alt: string }): void;
 }>();
 
-const pillars = [
+const { rackScreen } = useZ16Store();
+
+const pillars = computed(() => [
   {
     index: '01.',
     span: 'lg:col-span-7',
@@ -13,8 +17,8 @@ const pillars = [
     meta: 'Independent OSC B + PWM · Stereo WIDTH · ANALOG DRIFT · LADDER 24',
     description:
       'Clean upper-register Saw, Square/PWM, and Sub oscillators powered by 4-point cubic B-spline PolyBLEP, independent OSC B tuning (±24 st), continuous stereo WIDTH, per-voice ANALOG DRIFT, and a warm zero-delay-feedback transistor ladder filter.',
-    image: '/assets/aistudio/voice-filter-z16_066ca916.png',
-    alt: 'SY.CORE Z-16 Voice and Filter editor showing Z-Plane morph controls, dual oscillators, envelopes, and LFOs',
+    image: rackScreen('voice-filter').image,
+    alt: 'SY.CORE Z-16 Voice and Filter editor showing the morph filter controls, dual oscillators, envelopes, and LFOs',
     highlights: [
       'ANALOG DRIFT adds independent ±6 ct oscillator wander, ±3 ct note tolerance, and ±0.15 oct voice-card cutoff spread.',
       'Route any LFO to Synth Pulse Width (±45% PWM) or Synth OSC B Level; dial WIDTH from 0% unison to 100% stereo spread.',
@@ -24,10 +28,10 @@ const pillars = [
     index: '02.',
     span: 'lg:col-span-5',
     title: '24-Slot Cord-to-Cord Matrix & 3-Zone Keyboard Split',
-    meta: '25 Sources · 35+ Targets · 3 Split Ranges + Per-Split Latch',
+    meta: '33 Sources · 74 Destinations · 3 Split Ranges + Per-Split Latch',
     description:
       'Patch Envelopes, clock-synced LFOs, MIDI A–P macros, and Sequencer P1–P8 across 24 bipolar cords—then divide a single controller into up to three overlapping or adjacent Keyboard Split zones with independent FIFO/BLOCK Latch.',
-    image: '/assets/aistudio/mod-matrix-z16_50f5371f.png',
+    image: rackScreen('mod-matrix').image,
     alt: 'SY.CORE Z-16 24-slot Patch Bay modulation matrix with colored cord-to-cord routing cables',
     highlights: [
       'Modulate Coord 01–24 depth dynamically from ModWheel, Aftertouch, or Env 3 in Patch Bay, Pin, or Classic view.',
@@ -37,14 +41,14 @@ const pillars = [
   {
     index: '03.',
     span: 'lg:col-span-5',
-    title: 'Native .E4B / .SF2 Sampling, 8-Bus Out & DAW Bridge',
-    meta: '4-Point Hermite · .Z16 Sound Packs · Universal Bridge (VST3 / CLAP)',
+    title: 'Native .E4B / .SF2 Sampling, 8-Bus Out & VST3 / CLAP',
+    meta: '4-Point Hermite · .z16 Sound Packs · Native Plugin',
     description:
-      'Load classic big-endian EOS and Emulator X .E4B libraries, batch .SF2/.ZIP banks, .SFZ instruments, and chromatic .WAV folders—routed across 8 stereo / 8 mono buses or bridged straight into your DAW via Universal Bridge.',
-    image: '/assets/aistudio/output-bus-z16_d60de069.png',
+      'Load your own .E4B libraries, batch .SF2/.ZIP banks, .SFZ instruments, and chromatic .WAV folders—routed across 8 stereo / 8 mono buses or straight into your DAW mixer from the plugin.',
+    image: rackScreen('output-bus').image,
     alt: 'SY.CORE Z-16 Output and Bus Matrix showing 8 stereo buses and global Aux FX A and B returns',
     highlights: [
-      'Separate Universal Bridge (VST3 / CLAP) plugin links DAW MIDI, transport, and audio straight to Z-16’s Rust engine.',
+      'The VST3 / CLAP plugin runs the same Rust engine and interface inside your DAW, and saves everything in the project.',
       'Self-contained .z16 Sound Packs bundle full banks and rendered WAV samples into one portable archive.',
     ],
   },
@@ -55,14 +59,14 @@ const pillars = [
     meta: 'Drawbar Organ · One-Shot Drum/Perc · 32-Harmonic FFT · Polymetric Drums',
     description:
       'Synthesize drawbar tonewheel organs, punchy one-shot drums, and Analog Ladder 24 patches with offline FFT harmonic inspection—plus drive live arrangements with the built-in 11-track polymetric Drum Machine and 16 per-part 64-step sequencers.',
-    image: '/assets/aistudio/preset-generator-z16_e75f78e9.png',
-    alt: 'SY.CORE Z-16 Parametric Z-Plane Preset Generator with live FFT spectrum and 32-harmonic analyzer',
+    image: rackScreen('preset-gen').image,
+    alt: 'SY.CORE Z-16 Parametric Preset Generator with live FFT spectrum and 32-harmonic analyzer',
     highlights: [
       'Organ builds 8\'/4\'/2 2/3\'/2\'/16\' drawbar voices with key click; Drum/Perc synthesizes pitched kicks, noise hats, and FM percussion.',
       'Mark any Preset FX Template as ★ DEFAULT so every generated patch inherits your preferred FX chain automatically.',
     ],
   },
-];
+]);
 </script>
 
 <template>
@@ -74,8 +78,8 @@ const pillars = [
           Built like a studio rack, engineered in native Rust.
         </h2>
         <p class="mt-3 text-base text-slate-400">
-          Zero audio-thread heap allocations, 4-point PolyBLEP oscillators, ZDF ladder and Z-Plane
-          filtering, 11-track polymetric drums, and VST3/CLAP DAW bridging in one cohesive chassis.
+          Zero audio-thread heap allocations, 4-point PolyBLEP oscillators, ZDF ladder and morphing
+          filters, 11-track polymetric drums, and a native VST3 / CLAP plugin in one cohesive chassis.
         </p>
       </div>
 

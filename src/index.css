@@ -30,7 +30,7 @@ h4,
   text-wrap: balance;
 }
 
-/* Precision studio fader styling for interactive Z-Plane controls */
+/* Precision studio fader styling for interactive filter controls */
 input[type="range"].rack-slider {
   -webkit-appearance: none;
   appearance: none;

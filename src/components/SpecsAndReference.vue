@@ -4,7 +4,7 @@ import {
   CORE_SPECIFICATIONS,
   INSERT_FX_ALGORITHMS,
   MIDI_IMPLEMENTATION_CHART,
-  ZPLANE_FILTER_MODELS,
+  FILTER_MODELS,
 } from '../data/z16Data';
 
 type SpecTab = 'core' | 'filters' | 'fx' | 'midi';
@@ -13,7 +13,7 @@ const activeTab = ref<SpecTab>('core');
 
 const tabs: Array<{ id: SpecTab; label: string }> = [
   { id: 'core', label: 'Core Specs (12)' },
-  { id: 'filters', label: 'Z-Plane & Ladder (11)' },
+  { id: 'filters', label: 'Morph & Ladder (11)' },
   { id: 'fx', label: 'Insert FX (8)' },
   { id: 'midi', label: 'MIDI Chart' },
 ];
@@ -87,7 +87,7 @@ const tabs: Array<{ id: SpecTab; label: string }> = [
           </table>
         </div>
 
-        <!-- Tab 2: Z-Plane Filter Models -->
+        <!-- Tab 2: Filter Models -->
         <div v-else-if="activeTab === 'filters'" class="overflow-x-auto">
           <table class="w-full border-collapse text-left text-sm">
             <thead>
@@ -99,7 +99,7 @@ const tabs: Array<{ id: SpecTab; label: string }> = [
             </thead>
             <tbody class="divide-y divide-slate-800/80">
               <tr
-                v-for="model in ZPLANE_FILTER_MODELS"
+                v-for="model in FILTER_MODELS"
                 :key="model.id"
                 class="transition-colors hover:bg-slate-900/60"
               >

@@ -5,8 +5,6 @@ import {
   Copy,
   Download,
   ExternalLink,
-  FolderArchive,
-  Lock,
   Plug,
   Settings2,
 } from 'lucide-vue-next';
@@ -15,12 +13,14 @@ import {
   useZ16Store,
   type DownloadCategory,
 } from '../composables/useZ16Store';
+import { useReleases } from '../composables/useReleases';
 
 const emit = defineEmits<{
   (e: 'open-admin', tab: 'gallery' | 'downloads'): void;
 }>();
 
-const { publishedDownloads, loadingDownloads, isAdmin } = useZ16Store();
+const { publishedDownloads, isAdmin } = useZ16Store();
+const { release, status, files, os, releasesUrl } = useReleases();
 
 type CategoryFilter = 'All' | DownloadCategory;
 const activeCategory = ref<CategoryFilter>('All');
@@ -71,26 +71,129 @@ function isRelativePath(url: string): boolean {
         <div class="max-w-2xl">
           <p class="font-mono text-xs text-amber-500">Official Releases &amp; Downloads</p>
           <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-white text-balance sm:text-4xl">
-            Standalone installers, VST3/CLAP Bridge, and sound packs.
+            Free download for Windows, macOS and Linux.
           </h2>
           <p class="mt-3 text-base text-slate-400">
-            Download the latest SY.CORE Z-16 desktop builds, the separate Universal Bridge companion
-            plugin for DAW integration, and portable <span class="font-mono text-sm text-slate-300">.z16</span> banks.
+            The files are built from the public source code and published on GitHub. On Windows the
+            installer adds the standalone app and the VST3 / CLAP plugins.
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div v-if="isAdmin" class="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             class="inline-flex min-h-10 items-center gap-2 rounded-md border border-slate-700 bg-[#0D1119] px-3.5 py-2 text-xs font-medium text-slate-200 transition-colors hover:border-amber-500/60 hover:text-amber-400 focus-visible:outline-2 focus-visible:outline-amber-500 whitespace-nowrap"
             @click="emit('open-admin', 'downloads')"
           >
-            <Settings2 v-if="isAdmin" class="h-3.5 w-3.5 text-amber-400" />
-            <Lock v-else class="h-3.5 w-3.5 text-slate-400" />
-            <span>{{ isAdmin ? 'Manage Downloads' : 'Admin Console' }}</span>
+            <Settings2 class="h-3.5 w-3.5 text-amber-400" />
+            <span>Manage Extras</span>
           </button>
         </div>
       </div>
+
+      <!-- Latest release, from GitHub -->
+      <div v-if="status === 'ready' && release" class="mt-8">
+        <p class="font-mono text-xs text-slate-400">
+          <span class="text-amber-400">{{ release.tag }}</span>
+          <span v-if="release.prerelease"> · Public beta</span>
+          <span v-if="release.date"> · {{ release.date }}</span>
+          <span> · </span>
+          <a :href="release.pageUrl" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-white">What’s new</a>
+          <span> · </span>
+          <a :href="releasesUrl" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-white">All versions</a>
+        </p>
+
+        <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <article
+            v-for="file in files"
+            :key="file.name"
+            :class="[
+              'flex flex-col justify-between rounded-lg border p-6',
+              file.main && file.os === os ? 'border-amber-500/40 bg-[#0D1119]' : 'border-slate-800 bg-[#0B0F17]',
+            ]"
+          >
+            <div>
+              <p class="font-mono text-xs text-slate-400">
+                <span class="text-amber-400">{{ file.os }}</span>
+                <span v-if="file.experimental"> · Experimental</span>
+                <span v-if="file.main && file.os === os"> · For your computer</span>
+              </p>
+              <h3 class="mt-2 font-display text-lg font-semibold text-white">{{ file.title }}</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-slate-400">{{ file.detail }}</p>
+            </div>
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-4">
+              <span class="font-mono text-xs tabular-nums text-slate-400">{{ file.size }}</span>
+              <div class="flex items-center gap-2">
+                <button
+                  v-if="file.sha256"
+                  type="button"
+                  class="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-slate-800 px-3 text-xs text-slate-400 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-amber-500"
+                  @click="copySha(file.name, file.sha256)"
+                >
+                  <Check v-if="copiedHashId === file.name" class="h-3.5 w-3.5 text-emerald-400" />
+                  <Copy v-else class="h-3.5 w-3.5" />
+                  <span>{{ copiedHashId === file.name ? 'Copied' : 'SHA-256' }}</span>
+                </button>
+                <a
+                  :href="file.url"
+                  :class="[
+                    'inline-flex min-h-10 items-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400',
+                    file.main ? 'bg-amber-500 text-slate-950 hover:bg-amber-400' : 'border border-slate-700 text-slate-200 hover:bg-slate-800',
+                  ]"
+                >
+                  <Download class="h-4 w-4" />
+                  <span>Download</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Loading, nothing published yet, or GitHub away -->
+      <div v-else class="mt-8 rounded-lg border border-slate-800 bg-[#0B0F17] p-8">
+        <p v-if="status === 'loading'" class="font-mono text-xs text-slate-400">Loading the latest release…</p>
+        <template v-else>
+          <h3 class="font-display text-xl font-bold text-white">
+            {{ status === 'none' ? 'The first public release is on its way.' : 'The downloads are on GitHub.' }}
+          </h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">
+            {{ status === 'none'
+              ? 'The installers will appear here as soon as they are published.'
+              : 'The list could not be loaded here right now.' }}
+          </p>
+          <a
+            :href="releasesUrl"
+            target="_blank"
+            rel="noopener"
+            class="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-400"
+          >
+            <span>Open the releases page</span>
+            <ExternalLink class="h-4 w-4" />
+          </a>
+        </template>
+      </div>
+
+      <!-- Before installing -->
+      <div class="mt-6 grid grid-cols-1 gap-6 border-t border-slate-800/80 pt-6 text-sm leading-relaxed text-slate-400 lg:grid-cols-2">
+        <div>
+          <h3 class="font-display text-sm font-semibold text-white">First start</h3>
+          <p class="mt-1.5">
+            The files are not signed yet, so your system warns about an unknown developer. Windows:
+            <em class="not-italic text-slate-300">More info → Run anyway</em>. macOS: open the app once, then
+            <em class="not-italic text-slate-300">System Settings → Privacy &amp; Security → Open Anyway</em>.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-display text-sm font-semibold text-white">Your samples, your responsibility</h3>
+          <p class="mt-1.5">
+            Load and share only SoundFonts, banks and samples you have the right to use. Sound packs and banks
+            exported with their samples contain copies of them.
+          </p>
+        </div>
+      </div>
+
+      <h3 v-if="publishedDownloads.length > 0" class="mt-12 font-display text-xl font-bold text-white">More downloads</h3>
 
       <!-- Category Filter Strip -->
       <div
@@ -118,47 +221,8 @@ function isRelativePath(url: string): boolean {
         </button>
       </div>
 
-      <!-- Loading State -->
-      <div
-        v-if="loadingDownloads && publishedDownloads.length === 0"
-        class="mt-8 rounded-lg border border-slate-800 bg-[#0B0F17] px-6 py-12 text-center"
-      >
-        <p class="font-mono text-xs text-slate-400">Loading release catalog…</p>
-      </div>
-
-      <!-- Empty State -->
-      <div
-        v-else-if="publishedDownloads.length === 0"
-        class="mt-8 rounded-lg border border-dashed border-slate-800 bg-[#0B0F17] p-8 sm:p-10"
-      >
-        <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-          <div class="max-w-xl">
-            <div class="flex items-center gap-2 font-mono text-xs text-amber-500">
-              <FolderArchive class="h-4 w-4" />
-              <span>Release Catalog Ready</span>
-            </div>
-            <h3 class="mt-2 font-display text-xl font-bold text-white">
-              No download packages published yet.
-            </h3>
-            <p class="mt-1.5 text-sm leading-relaxed text-slate-400">
-              Sign in to the Admin Console to publish standalone installers, Universal Bridge
-              (VST3 / CLAP) binaries, <span class="font-mono text-xs text-slate-300">.z16</span> Sound Packs,
-              or load the starter release set in one click.
-            </p>
-          </div>
-          <button
-            type="button"
-            class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 whitespace-nowrap"
-            @click="emit('open-admin', 'downloads')"
-          >
-            <Lock class="h-4 w-4" />
-            <span>Populate Downloads in Admin</span>
-          </button>
-        </div>
-      </div>
-
       <!-- Downloads Catalog Grid -->
-      <div v-else class="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div v-if="publishedDownloads.length > 0" class="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <article
           v-for="item in filteredDownloads"
           :key="item.id"
