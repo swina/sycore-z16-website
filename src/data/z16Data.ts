@@ -118,7 +118,7 @@ export const RACK_SCREENS: RackScreen[] = [
     summary:
       'Every preset carries two serial stereo insert processors, scalable Master FX 1 & 2 aux sends, and a dedicated output stage with a look-ahead peak limiter. Mark any FX Template as ★ DEFAULT to auto-apply it in the Preset Generator.',
     highlights: [
-      '8 studio insert DSP algorithms: Chorus, 4-Stage Phaser, Flanger, Ping-Pong Delay, Overdrive, Tilt EQ, Tremolo, Lo-Fi Crush.',
+      '9 studio insert DSP algorithms: Chorus, 4-Stage Phaser, Flanger, Ping-Pong Delay, Overdrive, Compressor, Tilt EQ, Tremolo, Lo-Fi Crush.',
       'Look-ahead peak limiter (~1.3 ms) with adjustable ceiling (-24 to 0 dBFS) and live gain reduction readout.',
       'SET DEFAULT lets the Preset Generator apply your preferred FX chain and controller mappings automatically.',
     ],
@@ -492,7 +492,7 @@ export const SIGNAL_FLOW_STAGES: SignalFlowStage[] = [
       'Summed channel audio passes through two serial stereo insert FX slots (8 selectable DSP algorithms) followed by a per-preset Amp Gain stage (-24 to +12 dB) and a ~1.3 ms look-ahead peak limiter.',
     details: [
       'MIDI A–P macros or LFOs can scale insert wet/dry mix from 0% up to the preset base level.',
-      'Includes Chorus, 4-Stage Phaser, Flanger, Ping-Pong Delay, Overdrive, Tilt EQ, Tremolo, and 12-Bit Crush.',
+      'Includes Chorus, 4-Stage Phaser, Flanger, Ping-Pong Delay, Overdrive, Compressor, Tilt EQ, Tremolo, and 12-Bit Crush.',
       'Mark any Preset FX Template as ★ DEFAULT so the Preset Generator applies it automatically.',
     ],
   },
@@ -595,6 +595,7 @@ export const INSERT_FX_ALGORITHMS: InsertFxAlgorithm[] = [
   { name: 'Jet Stereo Flanger', param1: 'Rate (0.08–3.28 Hz)', param2: 'Depth (0–100%)', param3: 'Feedback (0–82%)' },
   { name: 'Ping-Pong Tape Delay', param1: 'Time (35–795 ms)', param2: 'Feedback (0–88%)', param3: 'Damp / Tone (0–100%)' },
   { name: 'Tube / Tape Overdrive', param1: 'Drive (0–100%)', param2: 'Tone (0–100%)', param3: 'Output Trim (35–150%)' },
+  { name: 'Compressor', param1: 'Amount (0–100%)', param2: 'Attack (0.1–50 ms)', param3: 'Release (40–800 ms)' },
   { name: '3-Band Tilt EQ', param1: 'Low Shelf (±9.0 dB)', param2: 'High Shelf (±9.0 dB)', param3: 'Mid Body (±7.0 dB)' },
   { name: 'Stereo Tremolo / Auto-Pan', param1: 'Rate (0.25–12.00 Hz)', param2: 'Depth (0–100%)', param3: 'Stereo Spread (0–100%)' },
   { name: 'Vintage 12-Bit / Lo-Fi Crush', param1: 'Bit Depth (16 → 2 bit)', param2: 'Downsample (1x–20x)', param3: 'LPF Tone (0–100%)' },
