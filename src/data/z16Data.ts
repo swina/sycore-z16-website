@@ -94,7 +94,7 @@ export const RACK_SCREENS: RackScreen[] = [
     title: '24-Slot Patchbay & Cord-to-Cord Matrix',
     group: 'Sound Design',
     image: '/assets/aistudio/mod-matrix-z16_50f5371f.png',
-    alt: 'SY.CORE Z-16 Modulation Matrix in Patch Bay view showing colored patch cables connecting envelopes, velocity, LFO, and Mod Wheel to filter cutoff, pitch, and cord-to-cord targets',
+    alt: 'SY.CORE Z-16 Modulation Matrix in Patch Bay view with nine cables: LFO, envelope and velocity on the filter cutoff, macros on the effects, and MIDI B moving the amount of another cord',
     summary:
       'Patch 24 bipolar modulation cords (-100% to +100%), each of which can modulate another. Switch freely between visual Patch Bay cables, high-density Pin Matrix, or Classic 3×8 encoder rows—and modulate any cord depth from another cord.',
     highlights: [
