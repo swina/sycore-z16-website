@@ -8,7 +8,8 @@ const navLinks = [
   { href: '#rack-views', label: 'Rack Views' },
   { href: '#step-sequencer', label: 'Sequencer' },
   { href: '#morph-lab', label: 'Morph Lab' },
-  { href: '#drum-machine', label: 'Drums & Split' },
+  { href: '#mod-matrix', label: 'Mod Matrix' },
+  { href: '#drum-machine', label: 'Drums' },
   { href: '#specifications', label: 'Specs' },
   { href: '#manual', label: 'Manual' },
 ];
@@ -29,8 +30,8 @@ function closeMobile() {
         SY.CORE <span class="text-amber-500">Z-16</span>
       </a>
 
-      <!-- Zone 2: 6 concise single-line navigation links -->
-      <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300">
+      <!-- Zone 2: 7 concise single-line navigation links -->
+      <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-medium text-slate-300">
         <a
           v-for="link in navLinks"
           :key="link.href"

@@ -28,7 +28,7 @@ const pillars = computed(() => [
     index: '02.',
     span: 'lg:col-span-5',
     title: '24-Slot Cord-to-Cord Matrix & 3-Zone Keyboard Split',
-    meta: '25 Sources · 35+ Targets · 3 Split Ranges + Per-Split Latch',
+    meta: '33 Sources · 74 Destinations · 3 Split Ranges + Per-Split Latch',
     description:
       'Patch Envelopes, clock-synced LFOs, MIDI A–P macros, and Sequencer P1–P8 across 24 bipolar cords—then divide a single controller into up to three overlapping or adjacent Keyboard Split zones with independent FIFO/BLOCK Latch.',
     image: rackScreen('mod-matrix').image,

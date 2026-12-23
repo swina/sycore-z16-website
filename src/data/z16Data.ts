@@ -98,7 +98,7 @@ export const RACK_SCREENS: RackScreen[] = [
     summary:
       'Patch 24 bipolar modulation cords (-100% to +100%), each of which can modulate another. Switch freely between visual Patch Bay cables, high-density Pin Matrix, or Classic 3×8 encoder rows—and modulate any cord depth from another cord.',
     highlights: [
-      '25 modulation sources including Performance, 3 DADSR Envelopes, 2 LFOs, MIDI A–P, and Sequencer P1–P8.',
+      '33 modulation sources including Performance, 3 DADSR Envelopes, 2 LFOs, MIDI A–P, and Sequencer P1–P8.',
       'Dedicated destinations for Synth Pulse Width (PWM), Synth OSC B Level, Filter Morph, Slide Time, and Coord 01–24.',
       'Save and recall full 24-cord routing setups across presets using Matrix Templates.',
     ],
@@ -457,7 +457,7 @@ export const SIGNAL_FLOW_STAGES: SignalFlowStage[] = [
     description:
       'Per-voice 5-stage Delay-Attack-Hold-Decay-Sustain-Release envelopes and dual clock-synced LFOs drive a 24-slot bipolar modulation matrix where any cord can dynamically scale the depth of any other cord.',
     details: [
-      '25 modulation sources including Performance, 3 DADSR Envelopes, 2 LFOs, MIDI A–P, and Sequencer SEQ P1–P8.',
+      '33 modulation sources including Performance, 3 DADSR Envelopes, 2 LFOs, MIDI A–P, and Sequencer SEQ P1–P8.',
       'Modulate Synth Pulse Width (PWM ±45%), Synth OSC B Level, Filter Morph, Slide Time, FX Sends, and Coord 01–24.',
       'Three synchronized editor views: Patch Bay, Pin Matrix, and Classic 3×8 encoders.',
     ],
@@ -545,7 +545,7 @@ export const CORE_SPECIFICATIONS: Array<{ spec: string; value: string; notes: st
   {
     spec: 'Modulation Matrix',
     value: '24 Bipolar Slots / Ch',
-    notes: '25 sources × 35+ targets including PWM, OSC B Level, Slide Time, and full Cord-to-Cord (Coord 01–24)',
+    notes: '33 sources × 74 destinations including envelope stages, PWM, OSC B Level, Slide Time, and full Cord-to-Cord (Coord 01–24)',
   },
   {
     spec: 'Step Sequencer',

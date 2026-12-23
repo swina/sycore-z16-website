@@ -6,6 +6,7 @@ import HeroSection from './components/HeroSection.vue';
 import RackExplorer from './components/RackExplorer.vue';
 import MorphFilterLab from './components/MorphFilterLab.vue';
 import SequencerSection from './components/SequencerSection.vue';
+import MatrixSection from './components/MatrixSection.vue';
 import DrumAndBridgeSection from './components/DrumAndBridgeSection.vue';
 import ArchitectureSection from './components/ArchitectureSection.vue';
 import SpecsAndReference from './components/SpecsAndReference.vue';
@@ -57,6 +58,7 @@ onUnmounted(() => {
       />
       <SequencerSection @inspect-image="openLightbox" @open-manual="openDocument('manual')" />
       <MorphFilterLab />
+      <MatrixSection @inspect-image="openLightbox" />
       <DrumAndBridgeSection
         @open-drum-spec="openDocument('drums')"
       />
@@ -90,6 +92,7 @@ onUnmounted(() => {
           <a href="#rack-views" class="transition-colors hover:text-white">Rack Views</a>
           <a href="#step-sequencer" class="transition-colors hover:text-white">Step Sequencer</a>
           <a href="#morph-lab" class="transition-colors hover:text-white">Morph Lab</a>
+          <a href="#mod-matrix" class="transition-colors hover:text-white">Mod Matrix</a>
           <a href="#drum-machine" class="transition-colors hover:text-white">Drum Machine</a>
           <a href="#keyboard-split" class="transition-colors hover:text-white">3-Zone Split</a>
           <a href="#daw-plugin" class="transition-colors hover:text-white">VST3 / CLAP</a>
