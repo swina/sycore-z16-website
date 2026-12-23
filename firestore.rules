@@ -1,0 +1,230 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'swina.allen@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidImageUrl(url) {
+      return url is string &&
+        url.size() >= 8 &&
+        url.size() <= 450000 &&
+        (
+          url[0:8] == 'https://' ||
+          url[0:8] == '/assets/' ||
+          (url.size() >= 23 && url[0:23] == 'data:image/webp;base64,') ||
+          (url.size() >= 23 && url[0:23] == 'data:image/jpeg;base64,') ||
+          (url.size() >= 22 && url[0:22] == 'data:image/png;base64,')
+        );
+    }
+
+    function isValidDownloadUrl(url) {
+      return url is string &&
+        url.size() >= 1 &&
+        url.size() <= 1000 &&
+        (
+          url[0:1] == '/' ||
+          (url.size() >= 8 && url[0:8] == 'https://') ||
+          (url.size() >= 7 && url[0:7] == 'http://')
+        );
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidGalleryImage(data) {
+      return data.keys().hasAll([
+          'tabLabel', 'title', 'group', 'imageUrl', 'alt', 'summary',
+          'highlights', 'keySpecs', 'published', 'sortOrder',
+          'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'tabLabel', 'title', 'group', 'imageUrl', 'alt', 'summary',
+          'highlights', 'keySpecs', 'published', 'sortOrder',
+          'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.tabLabel is string && data.tabLabel.size() >= 1 && data.tabLabel.size() <= 40 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.group is string && data.group in ['Performance', 'Sound Design', 'Sampling & Mix', 'System'] &&
+        isValidImageUrl(data.imageUrl) &&
+        data.alt is string && data.alt.size() >= 1 && data.alt.size() <= 200 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 600 &&
+        data.highlights is list && data.highlights.size() <= 6 &&
+        (data.highlights.size() == 0 || (data.highlights[0] is string && data.highlights[0].size() <= 200)) &&
+        data.keySpecs is list && data.keySpecs.size() <= 6 &&
+        (data.keySpecs.size() == 0 || (
+          data.keySpecs[0] is map &&
+          data.keySpecs[0].keys().hasAll(['label', 'value']) &&
+          data.keySpecs[0].keys().hasOnly(['label', 'value']) &&
+          data.keySpecs[0].label is string && data.keySpecs[0].label.size() >= 1 && data.keySpecs[0].label.size() <= 60 &&
+          data.keySpecs[0].value is string && data.keySpecs[0].value.size() >= 1 && data.keySpecs[0].value.size() <= 80
+        )) &&
+        data.published is bool &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDownloadItem(data) {
+      return data.keys().hasAll([
+          'title', 'version', 'category', 'platform', 'fileSize', 'downloadUrl',
+          'releaseNotes', 'releaseDate', 'sha256', 'featured', 'published', 'sortOrder',
+          'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'version', 'category', 'platform', 'fileSize', 'downloadUrl',
+          'releaseNotes', 'releaseDate', 'sha256', 'featured', 'published', 'sortOrder',
+          'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.version is string && data.version.size() >= 1 && data.version.size() <= 32 &&
+        data.category is string && data.category in [
+          'Standalone App',
+          'Universal Bridge (VST3/CLAP)',
+          'Sound Pack (.z16)',
+          'Documentation',
+          'Other'
+        ] &&
+        data.platform is string && data.platform in ['Windows', 'macOS', 'Linux', 'Cross-Platform'] &&
+        data.fileSize is string && data.fileSize.size() >= 1 && data.fileSize.size() <= 32 &&
+        isValidDownloadUrl(data.downloadUrl) &&
+        data.releaseNotes is string && data.releaseNotes.size() <= 1500 &&
+        data.releaseDate is string && data.releaseDate.size() <= 32 &&
+        data.sha256 is string && data.sha256.size() <= 128 &&
+        data.featured is bool &&
+        data.published is bool &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['label', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['label', 'createdAt', 'updatedAt']) &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules
+
+    // Public Gallery Images (Rack Explorer custom screenshots)
+    match /gallery_images/{imageId} {
+      allow get: if isValidId(imageId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(imageId) &&
+        isValidGalleryImage(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(imageId) &&
+        isValidGalleryImage(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'tabLabel', 'title', 'group', 'imageUrl', 'alt', 'summary',
+          'highlights', 'keySpecs', 'published', 'sortOrder', 'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(imageId) &&
+        isAdmin();
+    }
+
+    // Public Downloads Catalog (Installers, VST3/CLAP Bridge, Sound Packs, Docs)
+    match /downloads/{downloadId} {
+      allow get: if isValidId(downloadId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(downloadId) &&
+        isValidDownloadItem(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(downloadId) &&
+        isValidDownloadItem(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'version', 'category', 'platform', 'fileSize', 'downloadUrl',
+          'releaseNotes', 'releaseDate', 'sha256', 'featured', 'published', 'sortOrder', 'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(downloadId) &&
+        isAdmin();
+    }
+
+    // Private Admin Role Allowlist (Non-PII)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (
+        (isVerifiedUser() && request.auth.uid == adminId) ||
+        isAdmin()
+      );
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(adminId) &&
+        isValidAdminRecord(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(adminId) &&
+        isValidAdminRecord(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['label', 'updatedAt']) &&
+        isAdmin();
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(adminId) &&
+        isAdmin();
+    }
+  }
+}

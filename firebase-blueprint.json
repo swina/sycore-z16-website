@@ -1,0 +1,238 @@
+{
+  "entities": {
+    "GalleryImage": {
+      "title": "GalleryImage",
+      "description": "Custom hardware screenshot or module view uploaded by an admin for the SY.CORE Z-16 Rack Explorer gallery.",
+      "type": "object",
+      "properties": {
+        "tabLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Short module tab label shown in the Rack Explorer strip."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Full heading for the gallery screenshot."
+        },
+        "group": {
+          "type": "string",
+          "enum": ["Performance", "Sound Design", "Sampling & Mix", "System"],
+          "description": "Rack Explorer filter category."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 450000,
+          "description": "Optimized WebP/JPEG/PNG data URL or HTTPS/asset image URL."
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Accessible alternative text describing the screenshot."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Concise technical description displayed below the screenshot."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Up to 6 bullet highlights describing capabilities visible in the screen."
+        },
+        "keySpecs": {
+          "type": "array",
+          "description": "Up to 6 label/value specification pairs shown in the side telemetry panel."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Controls whether the screenshot is visible to public visitors."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Numeric display order within the gallery."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who uploaded the image."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "tabLabel",
+        "title",
+        "group",
+        "imageUrl",
+        "alt",
+        "summary",
+        "highlights",
+        "keySpecs",
+        "published",
+        "sortOrder",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DownloadItem": {
+      "title": "DownloadItem",
+      "description": "Downloadable release entry for SY.CORE Z-16 (standalone installers, Universal Bridge VST3/CLAP plugins, sound packs, or documentation).",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the downloadable package."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Semantic version or build tag (e.g. v2.4.0)."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Standalone App",
+            "Universal Bridge (VST3/CLAP)",
+            "Sound Pack (.z16)",
+            "Documentation",
+            "Other"
+          ],
+          "description": "Download category used for public filtering."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["Windows", "macOS", "Linux", "Cross-Platform"],
+          "description": "Target operating system or platform."
+        },
+        "fileSize": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Human-readable package size (e.g. 42.8 MB)."
+        },
+        "downloadUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Direct HTTPS or relative download URL."
+        },
+        "releaseNotes": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Release summary or changelog highlights."
+        },
+        "releaseDate": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Release date string (YYYY-MM-DD)."
+        },
+        "sha256": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Optional SHA-256 verification checksum."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Highlights primary current release in the Downloads section."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Controls whether the download item is visible to public visitors."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Numeric display order."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who published the download."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "title",
+        "version",
+        "category",
+        "platform",
+        "fileSize",
+        "downloadUrl",
+        "releaseNotes",
+        "releaseDate",
+        "sha256",
+        "featured",
+        "published",
+        "sortOrder",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Role registry document granting admin access to a Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Non-PII display label for the administrator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["label", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/gallery_images/{imageId}": {
+      "schema": { "$ref": "#/entities/GalleryImage" },
+      "description": "Publicly readable gallery screenshots curated by verified administrators."
+    },
+    "/downloads/{downloadId}": {
+      "schema": { "$ref": "#/entities/DownloadItem" },
+      "description": "Publicly readable software releases, VST3/CLAP Universal Bridge packages, and sound packs managed by verified administrators."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Private admin role allowlist keyed by Firebase Auth UID."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Velo — Vue & Tailwind Workspace",
+  "description": "A clean Vue 3 and Tailwind CSS workspace featuring a reactive task queue, live theme token studio, and Composition API playground.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

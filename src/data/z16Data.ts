@@ -1,0 +1,744 @@
+export interface RackScreen {
+  id: string;
+  tabLabel: string;
+  title: string;
+  group: 'Performance' | 'Sound Design' | 'Sampling & Mix' | 'System';
+  image: string;
+  alt: string;
+  summary: string;
+  highlights: string[];
+  keySpecs: Array<{ label: string; value: string }>;
+}
+
+export interface ZPlaneFilterModel {
+  id: string;
+  name: string;
+  code: string;
+  character: string;
+  webAudioType: BiquadFilterType;
+  formantPeaks?: Array<{ freqRatio: number; gainDb: number; q: number }>;
+  tiltSlope?: number;
+  isLadder?: boolean;
+}
+
+export interface SignalFlowStage {
+  id: string;
+  step: string;
+  name: string;
+  moduleFile: string;
+  shortSpec: string;
+  description: string;
+  details: string[];
+}
+
+export interface InsertFxAlgorithm {
+  name: string;
+  param1: string;
+  param2: string;
+  param3: string;
+}
+
+export interface ManualChapter {
+  id: string;
+  number: string;
+  title: string;
+  category: string;
+  summary: string;
+  points: string[];
+}
+
+export const RACK_SCREENS: RackScreen[] = [
+  {
+    id: 'main-panel',
+    tabLabel: 'Main Panel',
+    title: 'Main Panel & Recessed OLED Faceplate',
+    group: 'Performance',
+    image: '/assets/aistudio/main-z16_6e535edd.png',
+    alt: 'SY.CORE Z-16 Main Panel showing recessed OLED display, interactive Z-Plane filter curve, parameter encoders, and 16 MIDI A to P macro knobs',
+    summary:
+      'A 19-inch 2U rack faceplate engineered for live performance. Drag directly on the interactive Z-Plane curve to sweep Cutoff and Resonance, toggle offline Spectrum & Harmonics analysis, and control all 16 MIDI A–P macro encoders without page switching.',
+    highlights: [
+      'Recessed OLED displays preset title, bank, bus, active layer, mode, and inline category filter.',
+      'All 16 hardware macros (MIDI A–P) stay visible with live destination labels and LED ring feedback.',
+      'Bottom control rail provides LATCH (1–6 voice FIFO/BLOCK hold), SEQ arm/open, 6/12-pole switch, and POLY/DRONE preview.',
+    ],
+    keySpecs: [
+      { label: 'Macros Visible', value: '16 (MIDI A–P)' },
+      { label: 'Hold Latch', value: '1–6 Voices' },
+      { label: 'Filter Slope', value: '12 dB / 24 dB' },
+    ],
+  },
+  {
+    id: 'voice-filter',
+    tabLabel: 'Voice & Filter',
+    title: 'Dual-Osc Synth, ZDF Ladder & Z-Plane Filter',
+    group: 'Sound Design',
+    image: '/assets/aistudio/voice-filter-z16_066ca916.png',
+    alt: 'SY.CORE Z-16 Voice and Filter view displaying Z-Plane Frame A and Frame B morph controls, oscillator parameters, three DADSR envelopes, and two LFOs',
+    summary:
+      'Sculpt 4-point PolyBLEP oscillators or multisampled keygroups through 11 morphable filter models—including the zero-delay-feedback LADDER 24 transistor ladder. Features independent OSC B + PWM, oscillator stereo WIDTH, and per-voice ANALOG DRIFT.',
+    highlights: [
+      '4-point cubic B-spline PolyBLEP keeps Saw, Square/PWM, and Sub crisp and clean across high notes.',
+      'Independent OSC B (Saw / Pulse / Sine, B LEVEL, B SEMI ±24 st), Pulse Width (5–95%), and stereo WIDTH (0–100%).',
+      'ANALOG DRIFT (0–100%) adds per-oscillator pitch wander (±6 ct), note tolerance (±3 ct), and voice cutoff spread (±0.15 oct).',
+    ],
+    keySpecs: [
+      { label: 'Filter Models', value: '11 (Incl. LADDER 24)' },
+      { label: 'Oscillators', value: 'OSC A + B · 4-Pt BLEP' },
+      { label: 'Analog Character', value: 'PWM · WIDTH · DRIFT' },
+    ],
+  },
+  {
+    id: 'mod-matrix',
+    tabLabel: 'Mod Matrix',
+    title: '24-Slot Patchbay & Cord-to-Cord Matrix',
+    group: 'Sound Design',
+    image: '/assets/aistudio/mod-matrix-z16_50f5371f.png',
+    alt: 'SY.CORE Z-16 Modulation Matrix in Patch Bay view showing colored patch cables connecting envelopes, velocity, LFO, and Mod Wheel to filter cutoff, pitch, and cord-to-cord targets',
+    summary:
+      'Modeled directly on the E-MU Emulator Cord engine with 24 bipolar modulation slots (-100% to +100%). Switch freely between visual Patch Bay cables, high-density Pin Matrix, or Classic 3×8 encoder rows—and modulate any cord depth from another cord.',
+    highlights: [
+      '25 modulation sources including Performance, 3 DADSR Envelopes, 2 LFOs, MIDI A–P, and Sequencer P1–P8.',
+      'Dedicated destinations for Synth Pulse Width (PWM), Synth OSC B Level, Z-Plane Morph, Slide Time, and Coord 01–24.',
+      'Save and recall full 24-cord routing setups across presets using Matrix Templates.',
+    ],
+    keySpecs: [
+      { label: 'Routing Slots', value: '24 Bipolar Cords' },
+      { label: 'Cord-to-Cord', value: 'Coord 01–24' },
+      { label: 'Editor Views', value: 'Patch / Pin / Classic' },
+    ],
+  },
+  {
+    id: 'preset-fx',
+    tabLabel: 'Preset FX',
+    title: 'Per-Preset Insert Chain, Aux Sends & Limiter',
+    group: 'Sound Design',
+    image: '/assets/aistudio/preset-fx-z16_6bb7a27b.png',
+    alt: 'SY.CORE Z-16 Preset FX view showing Master FX 1 and FX 2 sends, Amp Gain and Look-Ahead Limiter, and two serial insert FX slots',
+    summary:
+      'Every preset carries two serial stereo insert processors, scalable Master FX 1 & 2 aux sends, and a dedicated output stage with a look-ahead peak limiter. Mark any FX Template as ★ DEFAULT to auto-apply it in the Preset Generator.',
+    highlights: [
+      '8 studio insert DSP algorithms: Chorus, 4-Stage Phaser, Flanger, Ping-Pong Delay, Overdrive, Tilt EQ, Tremolo, Lo-Fi Crush.',
+      'Look-ahead peak limiter (~1.3 ms) with adjustable ceiling (-24 to 0 dBFS) and live gain reduction readout.',
+      'SET DEFAULT lets the Preset Generator apply your preferred FX chain and controller mappings automatically.',
+    ],
+    keySpecs: [
+      { label: 'Insert Chain', value: '2 Serial Stereo Slots' },
+      { label: 'Amp Trim', value: '-24 to +12 dB' },
+      { label: 'Templates', value: 'Reusable + ★ Default' },
+    ],
+  },
+  {
+    id: 'preset-gen',
+    tabLabel: 'Preset Gen',
+    title: '16-Category Z-Plane Generator & Harmonic Analyzer',
+    group: 'Sound Design',
+    image: '/assets/aistudio/preset-generator-z16_e75f78e9.png',
+    alt: 'SY.CORE Z-16 Preset Generator displaying instrument categories, 9 moods, DNA sliders, Z-Plane curve, and offline spectrum and 32-harmonic bar analyzer',
+    summary:
+      'Synthesize complete, stage-ready patches across 16 instrument categories—now including drawbar Organ and one-shot Drum/Perc—plus Analog Ladder 24 morph focus and an offline FFT spectrum and 32-harmonic analyzer.',
+    highlights: [
+      'New Organ profile builds 8\'/4\'/2 2/3\'/2\'/16\' drawbar voices with key click, vibrato, and rotary/drive motion.',
+      'New Drum/Perc profile synthesizes kicks, toms, congas, filtered noise hats/snares/claps, and FM cowbells/rims.',
+      'Analog Ladder 24 morph focus pairs ZDF ladder warmth with offline 20 Hz–20 kHz spectral centroid and harmonic analysis.',
+    ],
+    keySpecs: [
+      { label: 'Categories', value: '16 (Incl. Organ & Drum)' },
+      { label: 'Character Moods', value: '9 Tonal DNA Modes' },
+      { label: 'Analysis', value: 'FFT + 32 Harmonics' },
+    ],
+  },
+  {
+    id: 'step-sequencer',
+    tabLabel: 'Step Sequencer',
+    title: '16 Independent Per-Part Step Sequencers (SEQ)',
+    group: 'Performance',
+    image: '/assets/aistudio/part-sequencer-z16_5e1c606a.png',
+    alt: 'SY.CORE Z-16 Step Sequencer screen showing 16-step pitch and velocity bars, Page A to D selectors, MIDI Clock and Density controls, and the Berlin School Sequence Generator',
+    summary:
+      'Every one of the 16 multitimbral parts has its own sample-accurate step sequencer saved inside the preset: up to 64 steps × 4 polyphonic notes across Pages A–D, 8 generative step parameter lanes (P1–P8), 24-style Sequence Generator, and a 500-sequence session history.',
+    highlights: [
+      'MANUAL, TRANSPORT, and KEY trigger modes with STAY / FOLLOW root transposition and learned MIDI note/CC triggers.',
+      'Locks tightly to 24 PPQN external MIDI Clock (AUTO) with live CC-controllable SEQ DENSITY thinning and legato TIE steps.',
+      'Sequence Generator covers 24 styles (including Berlin School, Arpeggio, Acid Slide, and Walking Bass), 14 scales, Euclidean rhythm, and motif melody.',
+    ],
+    keySpecs: [
+      { label: 'Sequencers', value: '16 Independent (1 / Part)' },
+      { label: 'Capacity', value: '64 Steps × 4 Notes + P1–P8' },
+      { label: 'Session Bank', value: 'Up to 500 Sequences' },
+    ],
+  },
+  {
+    id: 'keymap-zones',
+    tabLabel: 'Keymap & Zones',
+    title: 'Multisample Keymap & Loop Waveform Editor',
+    group: 'Sampling & Mix',
+    image: '/assets/aistudio/keymap-zones-z16_208c5d34.png',
+    alt: 'SY.CORE Z-16 Keymap and Zones editor displaying full C-1 to G9 chromatic keymap spans, zone key and velocity bounds, and sample loop waveform markers',
+    summary:
+      'Inspect and edit multi-zone instruments across the full C-1 to G9 keyboard range. Powered by 4-point cubic Hermite interpolation and click-free crossfade looping with native importers for E-MU .E4B, SoundFont 2, .SFZ, and .WAV folders.',
+    highlights: [
+      'Native binary parser for E-MU .E4B (big-endian EOS hardware banks and little-endian Emulator X banks).',
+      'Automatic pitch note detection from filenames when importing .WAV or .FLAC multisample folders.',
+      'Per-zone key/velocity bounds, root key, coarse/fine tuning, sample start, and crossfade loop markers.',
+    ],
+    keySpecs: [
+      { label: 'Resampling', value: '4-Point Hermite' },
+      { label: 'Formats', value: '.E4B / .SF2 / .SFZ / .WAV' },
+      { label: 'Key Range', value: 'C-1 to G9 (128 Keys)' },
+    ],
+  },
+  {
+    id: 'mixer',
+    tabLabel: '16-Ch Mixer',
+    title: '16-Channel Multitimbral Part Mixer & Layering',
+    group: 'Sampling & Mix',
+    image: '/assets/aistudio/mixer-z16_f9b608b1.png',
+    alt: 'SY.CORE Z-16 16-Channel Multitimbral Part Mixer showing CH 01 to CH 16 with MIDI IN routing, Mute, Solo, Program Change toggles, volume, pan, and aux presets',
+    summary:
+      'Command all 16 independent parts in a single high-density console. Assign multiple parts to the same MIDI IN channel to build rich velocity-balanced hardware layers, toggle per-part Program Change filtering, and load or save full Multi-Setups.',
+    highlights: [
+      'Stack unlimited parts on one MIDI IN channel while retaining independent presets, pan, FX, and sequencers.',
+      'Individual Mute, Solo, Program Change enable, volume, pan, and Aux A/B send presets on every channel.',
+      'LOAD MULTI and SAVE MULTI recall or snapshot all 16 parts, buses, BPM, and macro CCs in one file.',
+    ],
+    keySpecs: [
+      { label: 'Parts', value: 'CH 01 – CH 16' },
+      { label: 'Layering', value: 'Shared MIDI IN Routing' },
+      { label: 'Snapshots', value: 'Load / Save Multi (.JSON)' },
+    ],
+  },
+  {
+    id: 'banks-presets',
+    tabLabel: 'Banks & Presets',
+    title: 'Bank, Category & Portable .Z16 Sound Pack Manager',
+    group: 'Sampling & Mix',
+    image: '/assets/aistudio/banks-presets-z16_bf4c7b9e.png',
+    alt: 'SY.CORE Z-16 Bank and Preset Manager showing active bank selection, E4B/SF2/SFZ import actions, category filters, bulk move/copy controls, and MIDI PC preset list',
+    summary:
+      'Organize thousands of patches across MIDI Program Change banks with instant search, source filters (Synth, E4B, SF2, SFZ, WAV), Favorites, bulk category assignment, and portable .z16 Sound Packs that bundle presets and WAV samples into one shareable archive.',
+    highlights: [
+      'Batch .SF2 / .ZIP import converts multi-file archives into dedicated or merged banks with automatic WAV extraction.',
+      'Shift-click multi-selection supports bulk Move, Copy, and Category reassignment across banks.',
+      'Export and import self-contained .z16 Sound Packs with manifest metadata and relative sample folders.',
+    ],
+    keySpecs: [
+      { label: 'Pack Format', value: 'Portable .Z16 Archive' },
+      { label: 'Filters', value: 'Search / Cat / Source / Fav' },
+      { label: 'MIDI Map', value: 'PC 000–127 + CC0/32' },
+    ],
+  },
+  {
+    id: 'output-bus',
+    tabLabel: 'Output & Bus',
+    title: '8-Bus Multi-Out Routing & Global Master FX',
+    group: 'Sampling & Mix',
+    image: '/assets/aistudio/output-bus-z16_d60de069.png',
+    alt: 'SY.CORE Z-16 Output and Bus Matrix displaying 8 stereo bus strips, Aux FX A Stereo Chorus and Ping-Pong Delay, Aux FX B Algorithmic Reverb, and per-channel bus routing',
+    summary:
+      'Route any of the 16 MIDI parts to 8 stereo buses (OUT 1/2 through OUT 15/16) or 8 mono direct outputs (MONO 1–8) for multi-channel DAW tracking—or enable automatic 2-channel downmix for headphone and laptop sessions.',
+    highlights: [
+      'Independent L/R level meters, gain control, mute, and transparent soft-limiter on every stereo bus.',
+      'Dedicated global Master FX buses (Algorithmic Stereo Reverb and Stereo Chorus / Ping-Pong Delay) with selectable return buses.',
+      'Per-channel multi-out assignment matrix updates lock-free without interrupting audio playback.',
+    ],
+    keySpecs: [
+      { label: 'Stereo Buses', value: 'OUT 1/2 – OUT 15/16' },
+      { label: 'Direct Outs', value: 'MONO 1 – MONO 8' },
+      { label: 'Safety', value: 'Per-Bus Soft Limiter' },
+    ],
+  },
+  {
+    id: 'midi',
+    tabLabel: 'MIDI & Macros',
+    title: '16-Ch MIDI Router, Keyboard Split & MIDI Learn',
+    group: 'System',
+    image: '/assets/aistudio/midi-z16_fa78da24.png',
+    alt: 'SY.CORE Z-16 MIDI configuration screen displaying Launchkey MK4 input device, 16-channel activity monitor, Live MIDI Monitor, and MIDI A to P CC mapping grid',
+    summary:
+      'Low-latency midir routing across all 16 channels with 3-range Keyboard Split, per-split Latch (FIFO/BLOCK with CC MIDI Learn), external 24 PPQN MIDI Clock sync, and one-click MIDI Learn for all 16 hardware macros.',
+    highlights: [
+      'Keyboard Split divides one controller into up to 3 overlapping or adjacent note ranges playing independent parts or layers.',
+      'Per-split LATCH (1–5 voices) can be toggled hands-free from any learned pedal or MIDI button.',
+      'Per-channel macro scope ensures a CC received on MIDI channel 1 moves only the parts listening to channel 1.',
+    ],
+    keySpecs: [
+      { label: 'Default Macros', value: 'CC #20 – CC #35' },
+      { label: 'Keyboard Split', value: '3 Ranges + Per-Split Latch' },
+      { label: 'Clock Lock', value: '24 PPQN MIDI Sync' },
+    ],
+  },
+  {
+    id: 'audio',
+    tabLabel: 'Audio & DSP',
+    title: 'Native Rust Audio Driver & Multi-Core DSP Engine',
+    group: 'System',
+    image: '/assets/aistudio/audio-z16_35494cbc.png',
+    alt: 'SY.CORE Z-16 Audio settings screen displaying Native Rust WASAPI driver, 48000 Hz sample rate, 6 DSP worker threads, and real-time engine diagnostics',
+    summary:
+      'Built on cpal and a lock-free multi-core Rust DSP scheduler with configurable worker threads, CPU affinity limits, and automatic idle channel sleep—plus Universal Bridge VST3/CLAP integration for direct DAW hosting.',
+    highlights: [
+      'Hot-restart audio driver, sample rate (44.1 to 96 kHz), and buffer size (64–1024 samples) without losing loaded multis.',
+      'Supports WASAPI (Windows), optional Steinberg ASIO, CoreAudio (macOS), ALSA / JACK (Linux), and DAW Universal Bridge.',
+      'Idle Channel & FX Auto-Sleep bypasses silent channels and Aux FX automatically after audio tails decay.',
+    ],
+    keySpecs: [
+      { label: 'Sample Rates', value: '44.1 / 48 / 88.2 / 96 kHz' },
+      { label: 'DAW Bridge', value: 'Universal VST3 / CLAP' },
+      { label: 'Architecture', value: 'Zero-Alloc Lock-Free' },
+    ],
+  },
+  {
+    id: 'splashscreen',
+    tabLabel: 'Boot Screen',
+    title: '2U Hardware Power-On Splash & Z-Plane Scope',
+    group: 'Performance',
+    image: '/assets/aistudio/splashscreen-z16_fc943a4f.png',
+    alt: 'SY.CORE Z-16 hardware power-on splash screen displaying Z-Plane Morph Scope, 16-channel 128-voice specifications, and Power On button',
+    summary:
+      'Every session begins with the 2U hardware initialization faceplate displaying live Z-Plane Frame A → Formant B morph telemetry, Native Rust 48 kHz / 32-bit DSP confirmation, and optional skip-intro boot for rapid studio recall.',
+    highlights: [
+      'Restores your last 16-part session, active bank, keyboard split, drum machine state, MIDI port, and audio setup automatically.',
+      'Re-accessible at any time from the SY.CORE Z-16 brand plate in the top rack strip.',
+      'Keyboard-ready power-on via Enter or Space.',
+    ],
+    keySpecs: [
+      { label: 'Chassis', value: '19" 2U Desktop Rack' },
+      { label: 'Precision', value: '32-Bit Floating DSP' },
+      { label: 'Session Recall', value: 'Auto-Save Every 5s' },
+    ],
+  },
+];
+
+export const ZPLANE_FILTER_MODELS: ZPlaneFilterModel[] = [
+  {
+    id: 'ladder24',
+    name: 'Analog Ladder (ZDF)',
+    code: 'LADDER 24',
+    character:
+      'Warm 4-pole zero-delay-feedback transistor ladder: high resonance compresses and blooms instead of whistling, self-oscillates cleanly at the top, and saturates on DRIVE.',
+    webAudioType: 'lowpass',
+    isLadder: true,
+  },
+  {
+    id: 'lp24',
+    name: 'LP 24dB Resonant',
+    code: 'LP24 RES',
+    character: 'Deep, punchy 4-pole/12-pole analog low-pass with liquid resonance.',
+    webAudioType: 'lowpass',
+  },
+  {
+    id: 'lp12',
+    name: 'LP 12dB Classic',
+    code: 'LP12 CLSC',
+    character: 'Open, airy vintage 2-pole/6-pole low-pass suited for polyphonic synths and pianos.',
+    webAudioType: 'lowpass',
+  },
+  {
+    id: 'hp24',
+    name: 'HP 24dB Resonant',
+    code: 'HP24 RES',
+    character: 'Steep resonant high-pass for thin air layers, risers, and sub sculpting.',
+    webAudioType: 'highpass',
+  },
+  {
+    id: 'bp12',
+    name: 'BP 12dB Vocal',
+    code: 'BP12 VOC',
+    character: 'Focused resonant bandpass for cutting leads, brass swells, and nasal timbres.',
+    webAudioType: 'bandpass',
+  },
+  {
+    id: 'formant-ah',
+    name: 'Vocal Formant Ah',
+    code: 'FORMNT AH',
+    character: 'Open vowel spectral peaks ("Aah") for talking pads and evolving choirs.',
+    webAudioType: 'peaking',
+    formantPeaks: [
+      { freqRatio: 0.72, gainDb: 14, q: 4.8 },
+      { freqRatio: 1.25, gainDb: 11, q: 5.5 },
+      { freqRatio: 2.55, gainDb: 7, q: 6.5 },
+    ],
+  },
+  {
+    id: 'formant-ee',
+    name: 'Vocal Formant Ee',
+    code: 'FORMNT EE',
+    character: 'Bright, expressive upper-mid vowel ("Eee") that morphs seamlessly from Ah.',
+    webAudioType: 'peaking',
+    formantPeaks: [
+      { freqRatio: 0.32, gainDb: 12, q: 5.2 },
+      { freqRatio: 2.15, gainDb: 13, q: 6.2 },
+      { freqRatio: 3.1, gainDb: 9, q: 7.0 },
+    ],
+  },
+  {
+    id: 'formant-oo',
+    name: 'Vocal Formant Oo',
+    code: 'FORMNT OO',
+    character: 'Dark, hollow low-mid vowel ("Ooo") ideal for deep atmospheric beds.',
+    webAudioType: 'peaking',
+    formantPeaks: [
+      { freqRatio: 0.36, gainDb: 14, q: 4.5 },
+      { freqRatio: 0.85, gainDb: 10, q: 5.4 },
+      { freqRatio: 2.2, gainDb: 4, q: 6.0 },
+    ],
+  },
+  {
+    id: 'phaser-6s',
+    name: '6-Stage Phaser Notch',
+    code: 'PHASER 6S',
+    character: 'Deep comb-like phase notches that sweep dramatically under LFO or macro morph.',
+    webAudioType: 'notch',
+    formantPeaks: [
+      { freqRatio: 0.45, gainDb: -16, q: 6.0 },
+      { freqRatio: 1.0, gainDb: -18, q: 6.5 },
+      { freqRatio: 2.15, gainDb: -15, q: 6.0 },
+    ],
+  },
+  {
+    id: 'metal-comb',
+    name: 'Metallic Comb',
+    code: 'METL COMB',
+    character: 'Resonant metallic bell and Karplus-style overtones for percussion and sci-fi textures.',
+    webAudioType: 'peaking',
+    formantPeaks: [
+      { freqRatio: 0.65, gainDb: 12, q: 7.5 },
+      { freqRatio: 1.35, gainDb: 13, q: 8.0 },
+      { freqRatio: 2.1, gainDb: 11, q: 8.0 },
+      { freqRatio: 3.15, gainDb: 9, q: 8.5 },
+    ],
+  },
+  {
+    id: 'peak-tilt',
+    name: 'Peak Tilt EQ',
+    code: 'PEAK TILT',
+    character: 'Musical spectral tilt tailored for natural acoustic piano, electric piano, and strings.',
+    webAudioType: 'highshelf',
+    tiltSlope: 1,
+  },
+];
+
+export const SIGNAL_FLOW_STAGES: SignalFlowStage[] = [
+  {
+    id: 'source',
+    step: '01',
+    name: 'Dual-Osc Synth & Keygroups',
+    moduleFile: 'voice_engine.rs · e4b_importer.rs',
+    shortSpec: '128 Vox · 4-Pt PolyBLEP · OSC B + PWM',
+    description:
+      'Each of the 16 multitimbral parts plays either multi-zone .E4B / .SF2 / .SFZ / .WAV keygroups with 4-point cubic Hermite interpolation or a dual-oscillator 4-point PolyBLEP synth with independent OSC B, PWM, stereo WIDTH, and ANALOG DRIFT.',
+    details: [
+      '4-point cubic B-spline PolyBLEP minimizes upper-register aliasing across Saw, Square/PWM, and Sub.',
+      'Independent OSC B waveform, level, and semitone offset (±24 st) plus stereo WIDTH (0–100%) and per-voice ANALOG DRIFT.',
+      'Sample-accurate 64-step per-part sequencers and the 11-track Drum Machine run directly inside the audio thread.',
+    ],
+  },
+  {
+    id: 'zplane',
+    step: '02',
+    name: 'ZDF Ladder & Z-Plane Filter',
+    moduleFile: 'zplane_filter.rs',
+    shortSpec: '11 Models · LADDER 24 · 6 / 12-Pole',
+    description:
+      'Stereo cascaded filter engine morphing smoothly between any two of 11 models—including the zero-delay-feedback LADDER 24 analog transistor ladder—via MORPH (-100% to +100%), CUTOFF (20 Hz–20 kHz), RESONANCE, and ADAA DRIVE.',
+    details: [
+      'LADDER 24 blooms and compresses naturally under high resonance, self-oscillates cleanly, and crossfade-morphs with any frame.',
+      'Instant switching between 6-pole (12 dB/oct) and 12-pole (24 dB/oct) topology.',
+      'Per-voice Analog Drift adds ±0.15 octave filter cutoff tolerance like discrete hardware voice cards.',
+    ],
+  },
+  {
+    id: 'amp-mod',
+    step: '03',
+    name: 'DADSR Amp & 24-Slot Mod Matrix',
+    moduleFile: 'modulation_matrix.rs',
+    shortSpec: '3 DADSR · 2 LFO · 24 Cord-to-Cord',
+    description:
+      'Per-voice 5-stage Delay-Attack-Hold-Decay-Sustain-Release envelopes and dual clock-synced LFOs drive a 24-slot bipolar modulation matrix where any cord can dynamically scale the depth of any other cord.',
+    details: [
+      '25 modulation sources including Performance, 3 DADSR Envelopes, 2 LFOs, MIDI A–P, and Sequencer SEQ P1–P8.',
+      'Modulate Synth Pulse Width (PWM ±45%), Synth OSC B Level, Filter Morph, Slide Time, FX Sends, and Coord 01–24.',
+      'Three synchronized editor views: Patch Bay, Pin Matrix, and Classic 3×8 encoders.',
+    ],
+  },
+  {
+    id: 'insert-fx',
+    step: '04',
+    name: 'Dual Preset Insert FX & Limiter',
+    moduleFile: 'audio_engine.rs',
+    shortSpec: 'Slot 1 → Slot 2 · Look-Ahead Limiter',
+    description:
+      'Summed channel audio passes through two serial stereo insert FX slots (8 selectable DSP algorithms) followed by a per-preset Amp Gain stage (-24 to +12 dB) and a ~1.3 ms look-ahead peak limiter.',
+    details: [
+      'MIDI A–P macros or LFOs can scale insert wet/dry mix from 0% up to the preset base level.',
+      'Includes Chorus, 4-Stage Phaser, Flanger, Ping-Pong Delay, Overdrive, Tilt EQ, Tremolo, and 12-Bit Crush.',
+      'Mark any Preset FX Template as ★ DEFAULT so the Preset Generator applies it automatically.',
+    ],
+  },
+  {
+    id: 'aux-sends',
+    step: '05',
+    name: 'Global Master Aux FX Buses',
+    moduleFile: 'audio_engine.rs',
+    shortSpec: 'Aux A Reverb · Aux B Chorus/Delay',
+    description:
+      'Every part taps into two shared global stereo send processors—Algorithmic Stereo Reverb and Stereo Chorus / Ping-Pong Delay—each with independent return routing to any stereo output bus.',
+    details: [
+      'Centered stereo delay timing with anti-phase chorus modulation preserves mono imaging.',
+      'Per-preset base sends can be scaled dynamically by MIDI macros, velocity, or ModWheel.',
+      'Idle Aux FX auto-sleep automatically once reverb and delay tails decay to silence.',
+    ],
+  },
+  {
+    id: 'multi-out',
+    step: '06',
+    name: 'Multi-Out Bus & Universal DAW Bridge',
+    moduleFile: 'audio_engine.rs · Universal Bridge',
+    shortSpec: '8 Stereo / 8 Mono · VST3 / CLAP Bridge',
+    description:
+      'Channels route lock-free to 8 stereo buses (OUT 1/2–15/16) or 8 mono direct outputs (MONO 1–8), guarded by per-bus soft limiters—or connect straight into your DAW via the separate Universal Bridge (VST3 / CLAP) plugin.',
+    details: [
+      'Direct hardware output over WASAPI, ASIO, CoreAudio, ALSA, or JACK with optional 2-ch stereo downmix.',
+      'Universal Bridge plugin (separate VST3 / CLAP download) lets DAWs drive SY.CORE Z-16 like a native instrument.',
+      '60 fps peak metering and voice/CPU telemetry streamed cleanly to the rack interface.',
+    ],
+  },
+];
+
+export const CORE_SPECIFICATIONS: Array<{ spec: string; value: string; notes: string }> = [
+  {
+    spec: 'Multitimbral Parts',
+    value: '16 Parts (CH 01–16)',
+    notes: 'Independent MIDI channels, stacked hardware layers, and 3-range Keyboard Split with per-split Latch',
+  },
+  {
+    spec: 'Shared Polyphony',
+    value: '128 Voices',
+    notes: 'Dynamic shared allocation across all 16 parts with smart voice stealing',
+  },
+  {
+    spec: 'Synth Oscillators',
+    value: '4-Pt PolyBLEP · OSC A + OSC B',
+    notes: 'Independent OSC B wave/level/±24 st, Pulse Width (5–95% PWM), stereo WIDTH (0–100%), ANALOG DRIFT (0–100%)',
+  },
+  {
+    spec: 'Z-Plane & Ladder Filter',
+    value: '11 Models · 6 / 12-Pole Stereo',
+    notes: 'Continuous spectral morphing plus ZDF LADDER 24 transistor ladder with warm resonant bloom and ADAA Drive',
+  },
+  {
+    spec: 'Drum Machine',
+    value: '11 Tracks × 16 Steps · 8 Banks',
+    notes: 'Polymetric lengths, Chain mode, Fill/Autofill, Repeater (÷2/÷3/÷4), 20 styles, Euclidean generator, Z16 Synth Kit',
+  },
+  {
+    spec: 'Preset Generator',
+    value: '16 Categories · 9 Moods · FFT',
+    notes: 'Includes drawbar Organ & one-shot Drum/Perc, Analog Ladder 24 focus, and offline 32-harmonic analyzer',
+  },
+  {
+    spec: 'Envelopes & LFOs',
+    value: '3 × DADSR · 2 × LFO / Ch',
+    notes: '5-stage Delay-Attack-Hold-Decay-Sustain-Release + Free Hz or MIDI Clock LFOs',
+  },
+  {
+    spec: 'Modulation Matrix',
+    value: '24 Bipolar Slots / Ch',
+    notes: '25 sources × 35+ targets including PWM, OSC B Level, Slide Time, and full Cord-to-Cord (Coord 01–24)',
+  },
+  {
+    spec: 'Step Sequencer',
+    value: '16 Independent Sequencers',
+    notes: 'Up to 64 steps × 4 notes, 8 per-step parameters (P1–P8), 24 PPQN MIDI Clock lock',
+  },
+  {
+    spec: 'DAW Integration',
+    value: 'Universal Bridge (VST3 / CLAP)',
+    notes: 'Separate companion plugin links SY.CORE Z-16 into any VST3 or CLAP DAW host with transport & audio/MIDI sync',
+  },
+  {
+    spec: 'Output Routing',
+    value: '8 Stereo + 8 Mono Outs',
+    notes: 'OUT 1/2–15/16, MONO 1–8, per-bus soft limiter, optional 2-ch stereo downmix',
+  },
+  {
+    spec: 'Sample Formats',
+    value: '.E4B · .SF2 · .SFZ · .WAV / .FLAC',
+    notes: 'EOS big-endian & Emulator X little-endian .E4B, batch .SF2/.ZIP, portable .z16 Sound Packs',
+  },
+];
+
+export const INSERT_FX_ALGORITHMS: InsertFxAlgorithm[] = [
+  { name: 'Stereo Ensemble Chorus', param1: 'Rate (0.15–4.00 Hz)', param2: 'Depth (0–100%)', param3: 'Tone (0–100%)' },
+  { name: '4-Stage Stereo Phaser', param1: 'Rate (0.08–4.28 Hz)', param2: 'Depth (0–100%)', param3: 'Feedback (0–82%)' },
+  { name: 'Jet Stereo Flanger', param1: 'Rate (0.08–3.28 Hz)', param2: 'Depth (0–100%)', param3: 'Feedback (0–82%)' },
+  { name: 'Ping-Pong Tape Delay', param1: 'Time (35–795 ms)', param2: 'Feedback (0–88%)', param3: 'Damp / Tone (0–100%)' },
+  { name: 'Tube / Tape Overdrive', param1: 'Drive (0–100%)', param2: 'Tone (0–100%)', param3: 'Output Trim (35–150%)' },
+  { name: '3-Band Tilt EQ', param1: 'Low Shelf (±9.0 dB)', param2: 'High Shelf (±9.0 dB)', param3: 'Mid Body (±7.0 dB)' },
+  { name: 'Stereo Tremolo / Auto-Pan', param1: 'Rate (0.25–12.00 Hz)', param2: 'Depth (0–100%)', param3: 'Stereo Spread (0–100%)' },
+  { name: 'Vintage 12-Bit / Lo-Fi Crush', param1: 'Bit Depth (16 → 2 bit)', param2: 'Downsample (1x–20x)', param3: 'LPF Tone (0–100%)' },
+];
+
+export const MIDI_IMPLEMENTATION_CHART: Array<{ message: string; cc: string; behavior: string }> = [
+  { message: 'Note On / Note Off', cc: 'Velocity', behavior: 'Triggers poly/mono voices, Keyboard Split ranges, latch hold, or sequencer KEY / FOLLOW' },
+  { message: 'Pitch Bend', cc: '14-bit', behavior: 'Per-part pitch bend (±2 semitones default across layered and split parts)' },
+  { message: 'Mod Wheel', cc: 'CC #1', behavior: 'ModWheel source in Modulation Matrix (e.g. PWM, Organ vibrato) and scalable Preset FX sends' },
+  { message: 'Portamento Time & Switch', cc: 'CC #5 / #65', behavior: 'Overrides preset Slide Time (0 = off to 127 = 5 s) and toggles glide' },
+  { message: 'Channel Volume', cc: 'CC #7', behavior: 'Controls part mixer level on all parts listening to that MIDI channel' },
+  { message: 'Sustain Pedal', cc: 'CC #64', behavior: 'Hold / damper sustain per part' },
+  { message: 'Bank Select & Program Change', cc: 'CC #0 / #32 / PC', behavior: 'Switches banks and loads PC 000–127 on parts with PC enabled' },
+  { message: 'Hardware Macros MIDI A–P', cc: 'CC #20 – #35', behavior: '16 global macro slots with MIDI Learn and per-channel receive scope' },
+  { message: 'MIDI Clock & Transport', cc: '0xF8 / Start / Stop', behavior: '24 PPQN sync for tempo-locked LFOs, step sequencers, Drum Machine, and Universal Bridge DAW transport' },
+];
+
+export const FACTORY_PRESETS: Array<{ num: string; name: string; category: string; character: string }> = [
+  {
+    num: '01',
+    name: 'Z-Plane Acid Lead',
+    category: 'Lead',
+    character: 'Resonant LP24 → PHASER 6S morph, velocity-driven bite, tube overdrive, and tape delay.',
+  },
+  {
+    num: '02',
+    name: 'Formant Choir Pad',
+    category: 'Pad',
+    character: 'Vocal FORMNT AH → FORMNT EE morphing choir with stereo ensemble chorus and hall reverb.',
+  },
+  {
+    num: '03',
+    name: 'Analog Sub Bass',
+    category: 'Bass',
+    character: 'Tight low-end LADDER 24 / LP24 foundation with sub oscillator, 25% analog drift, and punchy filter envelope.',
+  },
+  {
+    num: '04',
+    name: 'Metallic FM Keys',
+    category: 'Keys',
+    character: 'Bell-like FM harmonics sculpted through METL COMB Z-Plane morphing and ping-pong delay.',
+  },
+];
+
+export const BUILD_COMMANDS: Array<{
+  id: string;
+  label: string;
+  platform: string;
+  command: string;
+  notes: string;
+}> = [
+  {
+    id: 'dev',
+    label: 'Development Mode',
+    platform: 'Windows · macOS · Linux',
+    command: 'cd sycore-z16 && npx @tauri-apps/cli@2 dev',
+    notes: 'Launches the Tauri v2 desktop chassis with hot frontend reload and native Rust DSP backend.',
+  },
+  {
+    id: 'native',
+    label: 'Standard Build',
+    platform: 'WASAPI · CoreAudio · ALSA',
+    command: 'npx @tauri-apps/cli@2 build',
+    notes: 'Compiles an optimized standalone desktop binary using each OS native audio driver.',
+  },
+  {
+    id: 'asio',
+    label: 'Windows ASIO',
+    platform: 'Steinberg ASIO Multi-Out',
+    command: 'npx @tauri-apps/cli@2 build --features asio',
+    notes: 'Enables low-latency Steinberg ASIO multi-channel hardware routing on Windows interfaces.',
+  },
+  {
+    id: 'jack',
+    label: 'Linux JACK',
+    platform: 'JACK Audio Connection Kit',
+    command: 'npx @tauri-apps/cli@2 build --features jack',
+    notes: 'Compiles with JACK Audio Connection Kit support for pro-audio Linux routing.',
+  },
+];
+
+export const MANUAL_CHAPTERS: ManualChapter[] = [
+  {
+    id: 'analog-osc-ladder',
+    number: '01',
+    title: 'Dual-Osc Synth (OSC B, PWM, WIDTH, DRIFT) & LADDER 24',
+    category: 'Voice & Filter',
+    summary: '4-point PolyBLEP oscillators paired with analog drift, independent OSC B tuning, and a ZDF transistor ladder filter.',
+    points: [
+      '4-point cubic B-spline PolyBLEP eliminates harsh upper-register aliasing on Saw, Square/PWM, and Sub oscillators.',
+      'Set OSC B to Saw, Pulse, or Sine with B LEVEL and B SEMI (±24 st), modulate PW via LFO → Synth Pulse Width, and dial WIDTH to 0–25% for cohesive unison.',
+      'ANALOG DRIFT introduces subtle per-oscillator pitch wander (±6 ct) and voice-card cutoff spread (±0.15 oct); pair with LADDER 24 for warm, blooming self-oscillating resonance.',
+    ],
+  },
+  {
+    id: 'drum-machine',
+    number: '02',
+    title: '11-Track Drum Machine, Euclidean & Chain Mode',
+    category: 'Drum Machine',
+    summary: 'Sample-accurate live drum workstation with 8 pattern banks, polymetric lengths, fills, and synthesized Z16 Synth Kit.',
+    points: [
+      '11 tracks × 16 steps with per-step velocity, accent, ratchet (1–4 hits), and independent track step lengths (1–16) for polymetry.',
+      'Switch quantized across 8 pattern banks (A–H), chain up to 8 slots, fire Now/Bar Fills or Autofill every N bars, and trigger Repeater (÷2 / ÷3 / ÷4).',
+      'Generate instant grooves across 20 styles (Simple / Complex) or Bjorklund Euclidean rhythms, import MIDI files, or click SYNTH KIT to build the Z16 Synth Kit on CH 10.',
+    ],
+  },
+  {
+    id: 'step-sequencer-guide',
+    number: '03',
+    title: 'Step Sequencer (SEQ) — 16 Independent Per-Part Sequencers',
+    category: 'Section 6 · Performance',
+    summary: 'Sample-accurate 64-step × 4-note polyphonic sequencers with P1–P8 parameter lanes, 24-style generator, and 500-pattern session recall.',
+    points: [
+      'Open via SEQ ▸ on the Main Panel rail; choose MANUAL, TRANSPORT (MIDI Start/Stop), or KEY trigger plus STAY / FOLLOW root transposition and MIDI Learn triggers.',
+      'Lock all sequencers to 24 PPQN external MIDI Clock (AUTO) and thin grooves live with CC-assignable SEQ DENSITY without altering the underlying pattern.',
+      'Edit up to 4 notes per step with Velocity, Gate, Probability, Accent, legato TIE steps, 8 per-step modulation parameters (P1–P8 → any matrix destination), and 500-slot Sequence Session history.',
+    ],
+  },
+  {
+    id: 'universal-bridge',
+    number: '04',
+    title: 'Universal Bridge Plugin (VST3 / CLAP) DAW Integration',
+    category: 'DAW Workflow',
+    summary: 'Run SY.CORE Z-16 seamlessly inside your DAW as a VST3 or CLAP instrument via the separate Universal Bridge companion plugin.',
+    points: [
+      'Download and install the Universal Bridge (VST3 / CLAP) plugin separately alongside the standalone SY.CORE Z-16 application.',
+      'Load Universal Bridge on an instrument track in Ableton Live, Reaper, Bitwig, Cubase, or FL Studio to send DAW MIDI and transport directly into Z-16.',
+      'Streams audio back into your DAW mixer while keeping Z-16’s native multi-core Rust DSP engine, 16-channel mixer, and Drum Machine locked to DAW tempo.',
+    ],
+  },
+  {
+    id: 'preset-gen-organ-drum',
+    number: '05',
+    title: '16-Category Preset Generator (Organ & Drum/Perc)',
+    category: 'Sound Design',
+    summary: 'Expanded parametric synthesis covering drawbar tonewheel organs, one-shot percussion, and Analog Ladder 24 focus.',
+    points: [
+      'Organ builds drawbar layers (OSC A 8\', OSC B 4\'/2 2/3\'/2\', SUB 16\') with key click, LFO vibrato, and Chorus/Tremolo/Drive.',
+      'Drum/Perc generates kicks, toms, and congas with ENV 3 pitch drops, HP/BP filtered noise snares/hats/claps, and FM cowbells/rims.',
+      'Mark any Preset FX Template as ★ DEFAULT to automatically apply your signature FX chain to every newly generated patch.',
+    ],
+  },
+  {
+    id: 'layering-split',
+    number: '06',
+    title: 'Multi-Part Hardware Layering & 3-Range Keyboard Split',
+    category: 'Mixer & MIDI',
+    summary: 'Stack parts onto a single MIDI IN channel or split one controller across three independent note zones with Latch.',
+    points: [
+      'In MIXER, assign multiple parts to the same MIDI IN channel to layer them; untick PC on secondary parts to keep stacked patches intact.',
+      'In MIDI › KEYBOARD SPLIT, define up to 3 overlapping or adjacent note ranges driving any combination of parts 1–16.',
+      'Each split includes its own FIFO/BLOCK Latch (1–5 voices) with CC MIDI Learn for hands-free sustain switching.',
+    ],
+  },
+  {
+    id: 'cord-sampling',
+    number: '07',
+    title: 'Cord-to-Cord Matrix, .E4B/.SF2 Sampling & .Z16 Packs',
+    category: 'Architecture',
+    summary: 'Combine classic E-MU hardware libraries, portable .z16 sound packs, and 24-slot modulation routing.',
+    points: [
+      'Modulate any cord depth (Coord 01–24) from another source such as ModWheel, Aftertouch, or Env 3 in Patch Bay, Pin Matrix, or Classic view.',
+      'Import big-endian EOS & little-endian Emulator X .E4B banks, batch .SF2/.ZIP archives, .SFZ instruments, and auto-pitched .WAV folders.',
+      'Bundle entire banks and their referenced WAV samples into single shareable .z16 Sound Packs with automatic session restore.',
+    ],
+  },
+];

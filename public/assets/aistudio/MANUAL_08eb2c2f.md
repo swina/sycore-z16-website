@@ -1,0 +1,781 @@
+# SY.CORE Z-16 — User Manual & Sound Design Guide
+
+**16-Channel Multitimbral · 128-Voice Z-Plane Sampler & Synthesizer**  
+*19" 2U Hardware Rack Architecture · Native Rust Real-Time DSP · Morphable 6/12-Pole Z-Plane Filters · E-MU `.E4B` / `.SFZ` / `.WAV` Sampler*
+
+---
+
+## Table of Contents
+
+1. [Instrument Overview & Signal Flow](#1-instrument-overview--signal-flow)
+2. [Installation, Launch & System Requirements](#2-installation-launch--system-requirements)
+3. [Interface Navigation & Top Hardware Strip](#3-interface-navigation--top-hardware-strip)
+4. [Main Panel & OLED Display](#4-main-panel--oled-display)
+   - [Recessed OLED Display & Category Filter](#recessed-oled-display--category-filter)
+   - [Interactive Z-Plane Filter Graph](#interactive-z-plane-filter-graph)
+   - [Parameter Knobs & MIDI A–P Knobs](#parameter-knobs--midi-ap-knobs)
+   - [Bottom Hardware Control Rail](#bottom-hardware-control-rail)
+5. [16-Channel Part Mixer](#5-16-channel-part-mixer)
+   - [Layers: Several Parts on One MIDI IN](#layers-several-parts-on-one-midi-in)
+6. [Step Sequencer (SEQ)](#6-step-sequencer-seq)
+   - [Transport, Trigger & Key](#transport-trigger--key)
+   - [Clock & Density (all sequencers)](#clock--density-all-sequencers)
+   - [Steps](#steps)
+   - [Sequence Generator](#sequence-generator)
+   - [Step Parameters P1–P8](#step-parameters-p1p8)
+   - [Sequence Session](#sequence-session)
+7. [Voice, Synth & Z-Plane Filter Editor](#7-voice-synth--z-plane-filter-editor)
+   - [Internal Synthesizer & Sample Engine](#internal-synthesizer--sample-engine)
+   - [Z-Plane Morphable Filter Models](#z-plane-morphable-filter-models)
+   - [3 × 5-Stage DADSR Envelopes & Dual LFOs](#3--5-stage-dadsr-envelopes--dual-lfos)
+   - [KNOBS / SLIDERS Display](#knobs--sliders-display)
+8. [Preset FX & Master FX Sends](#8-preset-fx--master-fx-sends)
+   - [Per-Preset Master FX Sends (Aux A & Aux B) with MIDI A–P Control](#per-preset-master-fx-sends-aux-a--aux-b-with-midi-ap-control)
+   - [Dual Per-Preset Insert FX Slots (Slot 1 → Slot 2)](#dual-per-preset-insert-fx-slots-slot-1--slot-2)
+9. [24-Slot Modulation Matrix & Cord-to-Cord Routing](#9-24-slot-modulation-matrix--cord-to-cord-routing)
+10. [Output & Multi-Out Bus Matrix](#10-output--multi-out-bus-matrix)
+11. [Keymap & Sample Zones (`.E4B`, `.SF2`, `.SFZ`, `.WAV`)](#11-keymap--sample-zones-e4b-sf2-sfz-wav)
+12. [Bank, Preset & Category Manager](#12-bank-preset--category-manager)
+13. [Parametric Z-Plane Preset Generator](#13-parametric-z-plane-preset-generator)
+13b. [Drum Machine](#13b-drum-machine)
+14. [MIDI Settings, MIDI Learn & Default CC Chart](#14-midi-settings-midi-learn--default-cc-chart)
+15. [Audio Settings & Multi-Channel Hardware I/O](#15-audio-settings--multi-channel-hardware-io)
+16. [Factory Bank Reference & Data Storage](#16-factory-bank-reference--data-storage)
+17. [Troubleshooting & Performance Tips](#17-troubleshooting--performance-tips)
+
+---
+
+## 1. Instrument Overview & Signal Flow
+
+**SY.CORE Z-16** is a standalone 16-channel multitimbral polyphonic sampler and synthesizer built on a zero-allocation, lock-free native Rust audio engine (`cpal`, `midir`, `crossbeam-channel`, `hound`) inside a Tauri v2 desktop chassis. Inspired by the classic **E-MU Emulator X3 / E4 Ultra** hardware rack architecture, it combines real-time 6-to-12-pole Z-Plane spectral morphing filters, dual per-preset insert effects, a 16-slot Cord-to-Cord modulation matrix, multi-out studio bus routing, and native `.E4B`, `.SFZ`, and `.WAV` multisample playback.
+
+### Core Specifications
+
+| Specification | Value |
+|---|---|
+| **Multitimbral Parts** | 16 independent parts (`CH 01` – `CH 16`), each on its own MIDI channel or layered with other parts on one **MIDI IN** |
+| **Shared Polyphony** | 128 voices dynamically allocated with smart voice stealing |
+| **Sound Sources** | Multi-zone 4-point Hermite sample playback + 6-waveform internal synth |
+| **Z-Plane Filter** | 6-pole (12 dB/oct) or 12-pole (24 dB/oct) stereo biquad cascade morphing continuously between 2 of 10 spectral models |
+| **Envelopes** | 3 × 5-stage **DADSR** per channel (`Env 1 Amp`, `Env 2 Filter`, `Env 3 Aux`) |
+| **LFOs** | 2 × multi-waveform LFOs per channel (Free Hz or MIDI Clock synced) |
+| **Modulation Matrix** | 24 bipolar slots (`-100%` to `+100%`) including **Cord-to-Cord** (`Coord 01`–`Coord 24`) |
+| **Step Sequencer** | One per part: up to 64 steps × 4 notes, 8 per-step parameters (P1–P8), generator, sync to external MIDI clock |
+| **Macro Controllers** | 16 global hardware macros (`MIDI A` – `MIDI P`, default CC#20–CC#35) with MIDI Learn |
+| **Per-Preset Insert FX** | 2 serial stereo insert slots per channel (8 DSP algorithms + Bypass) |
+| **Master Aux FX Buses** | 2 global stereo sends: **Master FX 1 (Aux A — Algorithmic Reverb)** & **Master FX 2 (Aux B — Stereo Chorus/Delay)** |
+| **Output Routing** | 8 stereo buses (`OUT 1/2` – `OUT 15/16`) + 8 mono direct outs (`MONO 1` – `MONO 8`) + optional 2-ch downmix |
+| **Sample Formats** | Native E-MU `.E4B` (EOS big-endian & Emulator X little-endian), `.SFZ`, and `.WAV` / `.FLAC` folders (loop points from the `smpl` chunk) |
+| **Audio Backends** | WASAPI (Windows default), ASIO (optional build), CoreAudio (macOS), ALSA / JACK (Linux) |
+| **Window Size** | 1200 × 800 default (resizable, minimum 1180 × 740) |
+
+### Audio Signal Flow
+
+<img src="docs/audio_signal_flow.drawio.png"/>  
+
+```text
+[ Per-Channel Sound Source (CH 01–16) ]
+  Multisample Zones (.E4B / .SFZ / .WAV)
+       OR Internal Synth (Saw / Square / Sine / Sub / Noise / FM Bell)
+                    │
+                    ▼
+[ Stereo Z-Plane Filter (6-Pole / 12-Pole) ]
+  Frame A ◄── MORPH (-100%..+100%) ──► Frame B
+  Cutoff (20 Hz–20 kHz) · Resonance · Nonlinear Drive
+                    │
+                    ▼
+[ Per-Voice Amp Envelope (Env 1) & Pan ] ──► Summed per MIDI Channel
+                    │
+                    ▼
+[ Per-Preset Insert FX Chain ]
+  Insert FX Slot 1  ──►  Insert FX Slot 2
+  (Chorus / Phaser / Flanger / Delay / Drive / Tilt EQ / Tremolo / Bitcrush)
+                    │
+                    ├──► Dry Channel Mix (Volume / Pan / Mute / Solo)
+                    │        └──► Assigned Output Bus (OUT 1/2..15/16 or MONO 1..8)
+                    │
+                    ├──► Master FX 1 Send (Aux A) ──► Algorithmic Reverb    ──► Selectable Return Bus
+                    └──► Master FX 2 Send (Aux B) ──► Stereo Chorus / Delay ──► Selectable Return Bus
+                                                                                     │
+                                                                                     ▼
+                                              [ Per-Bus Master Gain + Transparent Soft-Limiter ]
+                                                                                     │
+                                                                                     ▼
+                                                  [ Hardware Audio Outputs (2..16+ Channels) ]
+```
+
+---
+
+## 2. Installation, Launch & System Requirements
+
+### Running in Development Mode
+```bash
+cd sycore-z16
+npx @tauri-apps/cli@2 dev
+```
+
+### Building a Standalone Desktop Binary
+```bash
+# Default native audio backend (WASAPI on Windows, CoreAudio on macOS, ALSA on Linux)
+npx @tauri-apps/cli@2 build
+
+# Windows with Steinberg ASIO support
+npx @tauri-apps/cli@2 build --features asio
+
+# Linux with JACK Audio Connection Kit support
+npx @tauri-apps/cli@2 build --features jack
+```
+
+### Welcome Splash Screen
+On launch, SY.CORE Z-16 displays its hardware power-on splash screen. Click **POWER ON** (or press `Enter` or `Space`) to enter the main rack faceplate. Enable the **Skip intro on next launch** option if you prefer to boot directly into the Main Panel. You can reopen the splash/about screen at any time by clicking the **SY.CORE Z-16** brand badge in the top-left corner.
+
+---
+
+## 3. Interface Navigation & Top Hardware Strip
+
+The top rack strip stays visible across all pages:
+
+- **SY.CORE Z-16 Brand Plate** — Click to view the hardware welcome screen.
+- **CH Selector (`◀` / `▶`)** — Selects the active part (`CH 01` – `CH 16`). Main Panel, Voice & Filter, Preset FX, Modulation Matrix, Sequencer, Keymap and Preset Generator edits apply to this part.
+- **STATUS** — Audio engine LED; click it for **MIDI PANIC** (all sound off on every part).
+- **MON** — Cyan LED, lit while the Live MIDI Monitor is on (see [MIDI Settings](#14-midi-settings-midi-learn--default-cc-chart)).
+- **MIDI STATUS** — Flashes on incoming MIDI.
+- **MIDI LEARN** — Arm it, then click or turn any knob `MIDI A`–`MIDI P` to bind your controller's CC.
+- **BPM** — Current tempo (internal or followed from MIDI clock). **EXT** appears beside it while an external MIDI clock drives the sequencers.
+- **MASTER** — Global master output level before the bus soft-limiter.
+- **OUT / VOX / CPU** — Active hardware outputs, active voices (`/ 128`) and DSP CPU load.
+
+### Navigation Bar Pages
+
+| Page | Purpose |
+|---|---|
+| **MAIN PANEL** | Rack faceplate: OLED display, live Z-Plane curve, VOL strip, meters, parameter knobs + `MIDI A–P` knobs, bottom control rail |
+| **VOICE & FILTER** | Oscillator / sample mode, Z-Plane Frame A/B filter, 3 DADSR envelopes, 2 LFOs (KNOBS or SLIDERS) |
+| **PRESET FX** | Per-preset Master FX 1/2 sends with `MIDI A–P` control + 2 serial insert FX slots (KNOBS or SLIDERS) |
+| **MODULATION MATRIX** | 16-slot bipolar matrix with Cord-to-Cord routing and macro mapping |
+| **PRESET GEN** | Parametric Z-Plane Preset Generator |
+| **BANKS & PRESETS** | Opens the Bank & Preset Manager for the current part |
+| **MIXER** | 16-part mixer: MIDI IN / layers, mute, solo, Program Change, volume, pan, aux |
+| **KEYMAP & ZONES** | Sample zone editor and `.E4B` / `.SFZ` / `.WAV` import |
+| **OUTPUT & BUS MATRIX** | Multi-out bus routing per part, Master FX A / B parameters and returns, stereo downmix |
+| **MIDI** | MIDI input device, Live MIDI Monitor, `MIDI A–P` CC mapping & MIDI Learn |
+| **AUDIO** | Audio driver, output device, sample rate, buffer size, CPU / multi-core settings |
+
+The **Step Sequencer** page has no button in the bar: open it with the **SEQ ▸** label on the Main Panel rail.
+
+---
+
+## 4. Main Panel & OLED Display
+
+The **Main Panel** reproduces a dedicated 2U studio hardware faceplate engineered for fast live performance and hands-on sound sculpting.
+
+### Recessed OLED Display & Category Filter
+
+The left side of the OLED shows the active part's preset number, preset name (`*` = unsaved changes), active bank, output bus, sound mode (`SYNTH` or `SAMPLE (nZ)`), live `MORPH`, `CUTOFF`, and `RES` readouts, and the preset category.
+
+- **LAYER line** — When the selected part shares its MIDI IN with other parts (see [Layers](#layers-several-parts-on-one-midi-in)), a line under the category shows the layer, e.g. `LAYER > 1-2-3  MIDI IN 1`. The part you are viewing is underlined; hover for the full list.
+
+- **Preset Prev (`▲`) / Next (`▼`)** — Steps through presets in the active bank and loads them onto the currently selected MIDI channel.
+- **Click Preset Title** — Opens the **Bank & Preset Manager** modal for the current channel.
+- **Favorite star (`☆` / `★`)** — Left of the preset name: a lit `★` means the part's preset is a favorite in the active bank; click to add / remove it (same favorites as the Bank & Preset Manager and its FAVORITES filter). Dimmed when the preset isn't in the active bank (e.g. just generated): SAVE it to a bank first.
+- **Click Category Readout (Inline Category Filter)** — Clicking the category name in the lower-left corner of the OLED opens the **Preset Category Filter** dropdown menu:
+  - Choose **`All Categories`** to clear any active filter and browse every preset in the active bank.
+  - Choose any category present in the active bank (each displays its preset count, e.g. `ELECTRIC PIANO (4)`, `PAD (6)`).
+  - When a category filter is active, the OLED category button illuminates in phosphor green with an active position badge (for example, `FLT 2/5`), and clicking **Preset Prev / Next** cycles exclusively through presets matching that category.
+  - Selecting a category automatically loads its first matching preset if the current channel's preset does not belong to that category.
+  - Press `Escape` or click outside the menu to dismiss it.
+- **OLED Quick-Action Chips**:
+  - **AUDITION C3** — Hold to trigger a C3 audition note on the selected part; release for note-off.
+  - **PRESET FX** — Jumps directly to the channel's Preset FX & Master FX Send page.
+  - **PRESET GEN** — Opens the Parametric Z-Plane Preset Generator targeted at the selected channel.
+  - **IMPORT .E4B** — Launches the native E-MU `.E4B` Bank Browser.
+  - **BANKS & PRESETS** — Opens the full Bank & Preset Manager.
+
+### Interactive Z-Plane Filter Graph
+
+On the right of the OLED, a real-time spectral curve plots the interpolated 6/12-pole Z-Plane frequency response between Frame A and Frame B, followed by the **VOL** strip (part volume: drag or mouse wheel, double-click for 100%) and a stereo segmented peak meter. While the ENV knobs move, the display shows the AMP envelope shape.
+
+- **Click and drag horizontally** across the filter canvas to sweep **Filter Cutoff** (`20 Hz – 20 kHz` logarithmic).
+- **Click and drag vertically** across the filter canvas to adjust **Resonance** (`0% – 95%`).
+- **SPECTRUM** (button in the display header) — switches the canvas to the preset's **spectrum** (top, log frequency, amber ticks on the note's harmonics, dashed centroid) and **harmonics 1–32** (bottom bars, odd amber / even cyan): one note rendered offline through the whole preset, as in PRESET GEN › SPECTRUM & HARMONICS (same analysis note). The header shows note, f0 and centroid. It re-analyses by itself shortly after a sound parameter changes; while the ENV knobs move the AMP envelope still appears, then the spectrum returns. Dragging is off in this view; click SPECTRUM again for the filter curve. The choice is remembered. Desktop app only.
+
+### Parameter Knobs & MIDI A–P Knobs
+
+Below the OLED the knobs are laid out on two rows, sized to fit the window:
+
+- **FILTER** — `CUTOFF` and `RESONANCE` of the current part.
+- **ENV 1** — `ATTACK` and `SUSTAIN` of the amp envelope.
+- **MIDI A – MIDI P** — All 16 macro knobs, always visible (no pages).
+- Drag **vertically** on any knob to adjust its value; **double-click** to reset.
+- Each `MIDI A–P` label shows the destination(s) patched to that macro on the active part (for example `CUTOFF`, `MORPH`, `FX1 SND`, `PFX1 MIX`). Click a label to open the matching page.
+- Moving an external controller mapped to `MIDI A`–`MIDI P` animates the corresponding LED ring in real time.
+
+### Bottom Hardware Control Rail
+
+- **SAVE** — Saves the current part's preset (to a bank with a category, `.json` export, or the 16-part multi).
+- **COPY** — Saves the current state as a new preset `"<name> COPY"` in the active bank.
+- **MATRIX** — Opens the Modulation Matrix.
+- **SEQ** (button) — Enables / disables the part's step sequencer. With TRIGGER **MANUAL** it starts playing at once; with **TRANSPORT** or **KEY** it is *armed* (light-blue outline) and waits for MIDI Start or a held key. Lit while playing.
+- **SEQ ▸** (label) — Opens the Step Sequencer page.
+- **WAVEFORM (`◀` / `▶`)** — Cycles the internal oscillator waveform (`Saw`, `Square`, `Sine`, `Sub`, `Noise`, `FmBell`) or toggles Sample Mode when zones are loaded.
+- **FILTER (`A` / `B`)** — Cycles the Z-Plane **Frame A** and **Frame B** models.
+- **LATCH** — Notes stay on after the keys are released (per part):
+  - **HOLD** `1`–`6` — How many notes stay latched.
+  - **MODE** — **FIFO**: a new note releases the oldest; **BLOCK**: new notes are ignored while HOLD notes are latched.
+  - Playing a latched note again retriggers it; turning LATCH off or PANIC releases all. Works with MIDI, the app keyboard and the sequencer's KEY / FOLLOW modes.
+- **24dB / 12dB** — Flips the Z-Plane filter between **12-Pole (24 dB/oct)** and **6-Pole (12 dB/oct)**.
+- **POLY / DRONE** — Normal polyphonic playback, or a sustained C3 drone preview for hands-free morph and FX tweaking.
+
+LATCH, SEQ enable and the mixer settings are saved with the part's channel mix.
+
+---
+
+## 5. 16-Channel Part Mixer
+
+Click **MIXER** in the navigation bar to view all 16 parts (`CH 01` – `CH 16`). Columns:
+
+| Column | Function |
+|---|---|
+| **MIDI CH** | Part number, MIDI activity LED and audio peak meter |
+| **IN** | **MIDI IN**: the MIDI channel (`1`–`16`) this part listens to. Default: its own channel |
+| **M / S** | Mute / Solo |
+| **PC** | Ticked: the part accepts MIDI Program Change. Unticked: PC is ignored (logged as `PC OFF` in the MIDI monitor) |
+| **PRESET NAME** | Loaded preset and category; click to select the part |
+| **OPEN (`^`)** | Opens the preset loader / `.E4B` / `.SFZ` / `.WAV` import for that part |
+| **VOLUME / PAN** | Part level and stereo position (double-click Pan to center) |
+| **AUX** | Send preset to Master FX 1 (Aux A) and Master FX 2 (Aux B) |
+| **EDIT** | Selects the part and opens the Main Panel |
+
+Buttons above the table: **PRESET GENERATOR**, **LOAD MULTI** (recalls a saved Multi-Setup: all 16 parts, mix, buses, BPM and macros), **SAVE MULTI** (saves the whole 16-part setup—presets, mix, MIDI IN, buses, Master FX and `MIDI A–P` CCs—as a Multi-Setup file) and **BACK TO MAIN PANEL**.
+
+### Layers: Several Parts on One MIDI IN
+
+To stack sounds, set several parts to the same **MIDI IN**. Example: set the **IN** of `CH 01`, `CH 02` and `CH 03` to `1` → everything received on MIDI channel 1 plays all three parts together.
+
+- Layered parts show their **IN** highlighted in green; a part moved to another MIDI channel without a layer shows it in cyan. Hover for the list of parts in the layer.
+- Notes, Pitch Bend, Channel Pressure, Mod Wheel (CC #1), Sustain (CC #64), All Notes Off (CC #120 / #123) and Program Change go to **every** part of the layer.
+- **Tip:** untick **PC** on the extra parts of a layer, otherwise a Program Change loads the same preset on all of them.
+- Each part keeps its own preset, volume, pan, bus, FX and sequencer, so you can balance and detune the layer freely.
+- Changing a part's MIDI IN releases its held notes. The setting is saved with the part's mix and in Multi-Setups.
+- The Main Panel shows `LAYER > 1-2-3` under the category when the selected part is layered.
+- Sequencer MIDI triggers (learned CC / note) still listen to the MIDI channel they were learned on.
+
+---
+
+## 6. Step Sequencer (SEQ)
+
+Each part has its own step sequencer, saved with the preset. Open it with **SEQ ▸** on the Main Panel rail; the **SEQ** button next to it enables / disables it. Steps are played sample-accurately by the audio engine.
+
+### Transport, Trigger & Key
+
+- **PLAY / STOP** — Start / stop the sequence (PLAY also enables the part's SEQ; STOP in MANUAL also disables it).
+- **TRIGGER**:
+  - **MANUAL** — PLAY, the SEQ button, or a learned MIDI trigger starts / stops it.
+  - **TRANSPORT** — Follows MIDI Start / Continue / Stop (only enabled sequencers react).
+  - **KEY** — Plays while a note is held on the part.
+- **MIDI LEARN** (trigger) — Arm it, then move a controller or press a key / pad: that CC or note (on any or one MIDI channel) starts / stops the sequence. `×` removes it.
+- **KEY** — **STAY**: fixed key. **FOLLOW**: the received note transposes the sequence from **ROOT** (GENERATE sets ROOT to the generated key). In KEY / FOLLOW the part's notes drive the sequence only while it plays (FOLLOW) or while the sequencer is enabled (TRIGGER KEY); otherwise they sound normally.
+- **LENGTH** (up to 64), **RATE** (`1/128` … `4/1`, with triplets `T` and dotted `.` values), **DIRECTION** (`FORWARD`, `REVERSE`, `PING-PONG`, `RANDOM`), **SWING**, **TRANSPOSE**.
+
+### Clock & Density (all sequencers)
+
+- **SEQ CLOCK** — **AUTO (MIDI CLOCK)**: the sequencers lock to incoming MIDI clock (24 PPQN), swing and every rate included, so they don't drift; without clock for ¼ s they run on the internal clock. **INTERNAL**: always the internal clock. MIDI Start puts step 1 on the downbeat; Continue resumes. **EXT** next to BPM shows the external clock is in charge.
+- **SEQ DENSITY** — Live thinning: lower values mute the weakest active steps of each bar (16ths first, then 8ths, beats, half bar). The pattern itself is not changed. Assign a **CC** by number or **LEARN**.
+
+### Steps
+
+- 16 step columns per **PAGE** (`A`–`D`): drag the note bar to change the pitch, click the note name to open the step editor, velocity bar (red = accent), **M** mutes the step.
+- `◀` / `▶` shift all steps; **DUPLICATE** copies the steps after themselves and doubles the length; **CLEAR**.
+- **STEP** editor (click its header to open / close it): up to 4 notes, **VELOCITY**, **GATE**, **PROBABILITY**, accent, **TIE … STEPS** (0 = off: the notes are held for that many steps — the covered steps don't play and show dashed — and overlap the step after them, legato), **AUDITION** (plays the step directly, without starting the sequence).
+
+### Sequence Generator
+
+- **STYLE** — House, Techno, Hip Hop, Acid, Funk, Jazz, Ambient, Drum & Bass, Minimal, Latin, Industrial, Reggae, Pop, Rock, Electronic, Trap, EDM, Urban, Arpeggio, Berlin School, and the bass lines Root-5-Oct, Offbeat, Acid Slide, Walking.
+- **KEY**, **SCALE** (Major, Minor, Harmonic Min, Pentatonic Maj / Min, Blues, Dorian, Phrygian, Lydian, Mixolydian, Locrian, Whole Tone, Hungarian Min, Chromatic), **OCTAVE**, **RANGE (OCT)**, **DENSITY**.
+- **MELODY** (LINE with motif / CLASSIC random), **RHYTHM** (WEIGHTED / EUCLID / RANDOM, with **SYNCOPATION** and **EUCLID ROTATE**), **CHORDS** (OFF / CHORDS / ALT: the style's chord progression; on Arpeggio, Berlin School and bass styles every note becomes a chord stacked on it, ALT every other note), **VOICES**, **ARP ORDER**, **ARP NOTES**.
+- **VELOCITY** shape (RANDOM, RAMP UP, RAMP DOWN, TRIANGLE, SINE) between **VEL MIN** and **VEL MAX**; **REGENERATE VELOCITY** changes only the velocities.
+- **GENERATE** writes a new sequence.
+
+### Step Parameters P1–P8
+
+- Every step carries 8 parameters. Draw them in the **PARAMETER LANE** (click anywhere on its header to open / close it).
+- Click the **STEP PARAMETERS P1–P8** bar (or **SET P1–P8…**) to open its window. Per parameter: tick it to have it generated by GENERATE, **DEST** (any Modulation Matrix destination) and **DEPTH** (where it acts, saved with the sequence: it keeps working when you change preset), **SHAPE**, **BASE** and **AMOUNT** (how it is drawn over the steps), and **REGEN Pn** to regenerate that parameter alone (ticked or not; the lane switches to it). **REGENERATE TICKED** (also on the bar) regenerates every ticked one; notes never change.
+- With the window closed, the bar summarises which Ps are on and where they act. `SEQ P1`–`SEQ P8` are also available as Modulation Matrix sources.
+
+### Sequence Session
+
+Every GENERATE is kept in the session (`seq_session.json`, up to 500 sequences); **STORE CURRENT** keeps the edited sequence.
+
+- **`◀` / `▶`** — Walk through the session: each press loads the previous / next sequence on the current part at once; the label shows its position and name (`3 / 12 · House · C Minor`).
+- **EXPORT** — Saves the whole session to a `.json` file. **IMPORT** — Adds the sequences of a session file (sequences already present are skipped).
+- **OPEN SESSION…** — Shows the stored sequences with a mini piano roll: **RELOAD** one on the current part (or double-click it), or **DELETE** it.
+
+Loading a sequence from the session takes its pattern (steps, length, rate, swing, direction, transpose, generator settings, root, P1–P8 routes); the part's trigger and key modes stay as they are.
+
+---
+
+## 7. Voice, Synth & Z-Plane Filter Editor
+
+### Internal Synthesizer & Sample Engine
+
+Each channel operates either in **Internal Synth Mode** or **Sample Mode** (automatically engaged when `.E4B`, `.SFZ`, or `.WAV` zones are loaded, and manually switchable at any time):
+
+- **Waveforms**: `Saw`, `Square`, `Sine`, `Sub`, `Noise`, `FmBell`
+- **Oscillator / Voice Controls**:
+  - **DETUNE** (`0–50 ct`) — Two oscillators detuned in opposite directions, osc A mostly left and osc B mostly right: the detune is heard as stereo width and slow movement. In mono the two oscillators beat (the classic "fat" analog sound); keep it low (3–10 ct) for basses and leads.
+  - **OSC A / OSC B** — OSC B can have its own waveform (`Saw`, `Pulse / Square`, `Sine`; `= A` = same as OSC A) when OSC A is Saw, Square or Sine (Sub / Noise / FM Bell are combined modes and ignore it). Saw + Pulse is the classic layered analog pad / brass. **B LEVEL** (`0–100 %`) sets OSC B's level, **B SEMI** (`−24..+24`) its coarse tune (7 = fifth, 12 = octave), on top of DETUNE.
+  - **WIDTH** (`0–100 %`) — Stereo placement of the two oscillators. `100 %` = OSC A mostly left, OSC B mostly right: a same-wave detune is heard as width, without tremolo (the default, and how older presets sound). `0 %` = both in the center, blended into one unison sound: use it when OSC B has its own wave or semitones (otherwise you hear two separate sounds, one per side). Giving OSC B its own wave or semitones on a 100 % patch sets WIDTH to 25 % automatically. At low WIDTH a same-wave detune beats like the classic mono "fat" sound.
+  - **PW** (`5–95 %`) — Pulse width of the Square oscillators (50 % = square, narrower = thinner, nasal). For classic **PWM** route an LFO to `Synth Pulse Width` (±100 % = ±45 %) in the Modulation Matrix; `Synth OSC B Level` is also a destination.
+  - **DRIFT** (`0–100 %`) — Analog drift: each oscillator's pitch wanders slowly and randomly (up to ±6 ct, independently for A and B), every note gets a small tuning tolerance (±3 ct) and each voice a slightly different cutoff (±0.15 oct), like the voice cards of a polysynth. 15–35 % = subtle warmth, 50 %+ = vintage / tape feel, 0 = perfectly stable. Presets saved before this control load with 0 (unchanged sound); new and factory sounds start at 25 %.
+  - **Sub Oscillator Level** — Blends a warm one-octave-down fundamental sub layer.
+  - **FM Index / Ratio** — Controls frequency-modulation harmonic brightness (key for metallic bells, chimes, and Electric Piano tines).
+- **Anti-aliasing**: Saw, Square / PWM and the saw of `Sub` are band-limited with a 4-point PolyBLEP (integrated cubic B-spline: 2 samples corrected on each side of every edge), which keeps high notes far cleaner than the classic 2-point version and slightly softens the very top; the FM index is automatically limited on high notes so the sidebands stay below Nyquist; the filter **DRIVE** saturation is anti-aliased (ADAA). For the cleanest top end, run at `88.2` or `96 kHz`.
+  - **Coarse Tune / Fine Tune** — Global pitch transposition in semitones and cents.
+  - **VOICE: POLY / MONO** — POLY plays chords; MONO plays one note at a time with last-note priority: a key pressed while another is held moves the voice without retriggering the envelopes (legato), and releasing it returns to the key still held.
+  - **SLIDE** (`OFF` to `5 s`) — Portamento time: the pitch glides to each new note. The knob is fine at short times (same scale as MIDI CC 5). Typical values:
+
+    | Sound | SLIDE | Effect |
+    |---|---|---|
+    | Natural legato (strings, winds, voice) | 20–60 ms | Smooths the joins without an audible glide |
+    | Lead synth / solos | 80–180 ms | Expressive, singing (best with SLIDE MODE LEGATO) |
+    | Acid bass / TB-303 | 100–200 ms | The classic acid "meow" on tied steps |
+    | 808 / Trap bass | 250–500 ms | Slow, clearly audible glide on octave jumps |
+    | FX / risers / ambient | 1–5 s | Sirens, slow pitch movements on pads and drones |
+  - **CURVE** (slide curve) — **EXP** (exponential): fast at first, slowing into the note (TB-303 / Minimoog, most natural). **LINEAR**: constant speed for the whole glide (808, modern FX).
+  - **SLIDE MODE** — **ALWAYS**: every note slides from the previous one. **LEGATO**: only overlapping notes slide (and tied sequencer steps — MONO + SLIDE LEGATO + the Acid Slide style gives classic acid slides).
+  - VOICE, SLIDE and SLIDE MODE work in SYNTH and SAMPLE mode and are saved with the preset. VOICE / SLIDE MODE / CURVE and the SLIDE control sit on one row under the Z-Plane graph.
+
+### Z-Plane Morphable Filter Models
+
+SY.CORE Z-16's signature Z-Plane filter continuously interpolates pole/zero filter coefficients between **Frame A** (`Morph = -100%`) and **Frame B** (`Morph = +100%`) across 6 or 12 cascaded stereo poles with nonlinear inter-stage **Drive**:
+
+| Filter Model | Display Label | Sonic Character |
+|---|---|---|
+| **LP 24dB Resonant** | `LP24 RES` | Deep, punchy 4-pole/12-pole analog low-pass with liquid resonance |
+| **LP 12dB Classic** | `LP12 CLSC` | Open, airy vintage 2-pole/6-pole low-pass |
+| **HP 24dB Resonant** | `HP24 RES` | Steep high-pass for thin air layers, sweeps, and sub sculpting |
+| **BP 12dB Vocal** | `BP12 VOC` | Focused resonant bandpass for leads, brass, and nasal textures |
+| **Vocal Formant Ah** | `FORMNT AH` | Open vowel spectral peaks ("Aah") for talking pads and choirs |
+| **Vocal Formant Ee** | `FORMNT EE` | Bright, expressive upper-mid vowel ("Eee") |
+| **Vocal Formant Oo** | `FORMNT OO` | Dark, hollow low-mid vowel ("Ooo") |
+| **6-Stage Phaser Notch** | `PHASER 6S` | Deep comb-like moving phase notches when swept via Cutoff or Morph |
+| **Metallic Comb** | `METL COMB` | Resonant metallic bell/karplus overtones and sci-fi ring textures |
+| **Peak Tilt EQ** | `PEAK TILT` | Musical spectral tilt for natural acoustic instruments (Piano, E. Piano, Strings) |
+| **Analog Ladder** | `LADDER 24` | Warm 4-pole transistor ladder: high resonance compresses and blooms instead of whistling, self-oscillates at the top. `POLES 6` = 12 dB/oct. DRIVE saturates the input. Morphs against any other frame by crossfade |
+
+> **Sound Design Tip:** Assign `LFO 1` or `MIDI B` to **Filter Morph** (`FilterMorph`) with `FORMNT AH` on Frame A and `FORMNT EE` or `PHASER 6S` on Frame B to create classic E-MU evolving vocal and spectral sweeps.
+
+### 3 × 5-Stage DADSR Envelopes & Dual LFOs
+
+Each channel includes three full **5-stage DADSR envelopes** (`Delay → Attack → Hold → Decay → Sustain → Release`):
+
+- **Env 1 (Amp)** — Shapes overall voice loudness contour.
+- **Env 2 (Filter)** — Modulates Z-Plane cutoff, morph, or any destination in the Modulation Matrix.
+- **Env 3 (Aux)** — Dedicated auxiliary contour for pitch envelopes, hammer transients, FM bursts, or delayed vibrato swells.
+
+Each channel also provides **LFO 1** and **LFO 2**:
+
+- **Waveforms**: `Sine`, `Triangle`, `Saw`, `Square`, `SampleHold`
+- **Sync Modes**: Free-running frequency (`Hz`) or **MIDI Clock Sync** divisions: `4/1`, `2/1`, `1/1`, `1/2`, `1/4`, `1/8`, `1/8T`, `1/16`, `1/16T`
+- **Fade-In / Delay** — Gradually introduces vibrato or filter motion after note-on.
+- **KEY SYNC** — Restarts the LFO at every note.
+
+### KNOBS / SLIDERS Display
+
+The **KNOBS / SLIDERS** switch (top right of the page) shows the controls as sliders or as rotary encoders. In **KNOBS** mode each encoder shows the parameter name above and its value below, packed in grids:
+
+- **FILTER** — `MORPH A↔B`, `CUTOFF`, `RESONANCE`, `DRIVE` on one row.
+- **OSC** — `SUB`, `NOISE`, `DRIFT`, `DETUNE`, `WIDTH`, `FM AMT`, `FM RATIO`, `PW`, `B LEVEL`, `B SEMI`: 2 rows of 5 encoders (3 columns of sliders).
+- **ENV 1–3** — 6 encoders in 3 columns × 2 rows; **LFO 1–2** — `RATE` and `DELAY` side by side.
+
+Encoders: drag vertically (`Shift` = fine), mouse wheel = step, double-click = reset. Parameters routed in the Modulation Matrix show a dot. The choice is remembered and also applies to **PRESET FX**.
+
+---
+
+## 8. Preset FX & Master FX Sends
+
+Open the **PRESET FX** page to configure each preset's own Master FX send routing and up to two dedicated serial insert effects. All Preset FX settings are stored directly inside the preset when saved to a bank or JSON file. Like VOICE & FILTER, the page has a **KNOBS / SLIDERS** switch.
+
+### Per-Preset Master FX Sends (Aux A & Aux B) with MIDI A–P Control
+
+Every preset stores its own base send levels into the two global Master FX processors:
+
+- **Master FX 1 Send (Aux A — Algorithmic Reverb)**: `0% – 100%` (default 18%)
+- **Master FX 2 Send (Aux B — Stereo Chorus / Delay)**: `0% – 100%` (default 12%)
+  - The delay uses the same time on left and right (stereo width comes from the chorus modulation in opposite phase and the cross feedback), so a centered sound stays centered.
+- Banks and Multi-Setups saved when FX 1 was the Chorus / Delay and FX 2 the Reverb are converted on load: their sends and the cords aimed at them change place, so they sound the same.
+
+Master FX 1 and 2 are **global** processors shared by all parts (their parameters are on the OUTPUT & BUS MATRIX page); each preset only stores how much of its sound it sends to them.
+
+Both sends—and the DRY / WET MIX of the two insert slots—have a **Controller Assignment** selector (`MIDI A` – `MIDI P`, `ModWheel`, `Aftertouch`, `Velocity`, `LFO 1`, `LFO 2`, `Env 3`, or `Off`) with an **AMOUNT** (`-100%` to `+100%`). The controller **scales** the preset's base level:
+
+| AMOUNT | Controller at 0 | Controller at max |
+|---|---|---|
+| `+100%` | no effect | the BASE level |
+| `+50%` | half the BASE | the BASE level |
+| `-100%` (inverted) | the BASE level | no effect |
+
+So the **BASE** is the level you get with the controller fully up, and turning the controller down really removes the effect for that preset. Several controllers on the same FX multiply. LFOs act over their full swing (0 at their lowest point).
+
+- Example: assign **`MIDI K`** at **`+100%`** to Master FX 1 with BASE `40%` — knob K at 0 = dry, K at max = 40% send.
+- **LIVE EFFECTIVE SEND** shows the result with the current knob positions.
+- These are Modulation Matrix cords with the destinations `Master FX 1/2 Send × (0..base)` and `Preset FX 1/2 Mix × (0..base)`. The additive destinations (`Master FX 1 Send`, …: BASE + controller × AMOUNT) remain available in the matrix; a preset that still uses one shows `ADD (old)` on the row, and editing the row turns it into a scale cord.
+
+### PRESET FX Templates
+
+**TEMPLATES…** (in the FX chain banner) saves the current preset's FX setup under a name of your choice and applies it to other presets, as on the Emulator X3:
+
+- A template holds the Master FX 1 / 2 sends, both insert FX slots (type, on / off, mix, parameters), AMP & LIMITER, and the **controllers** assigned to them (sends, insert mix and parameter cords, scale or additive).
+- **SAVE CURRENT** stores the settings under the typed name (an existing name is updated). Click a template to select it (its name fills the field), **APPLY TO CH** (or double-click) replaces the part's FX settings and FX controllers; the other matrix cords stay. **DELETE** asks for a second click.
+- **SET DEFAULT** marks the selected template (★ DEFAULT, one at a time): the **PRESET GENERATOR** applies it to every preset it creates, in place of its own FX and FX controllers. **UNSET DEFAULT** lets the generator pick FX again.
+- Templates are kept in `templates.json` in the data folder and are available to every preset and bank.
+
+### Preset AMP & Limiter
+
+Each preset has its own output stage after the insert FX, saved with the preset (independent of the Mixer volume and MIDI CC #7):
+
+- **AMP GAIN** (`-24` to `+12 dB`, double-click = `0 dB`) — Balances presets against each other.
+- **LIMITER** (on by default) — Look-ahead peak limiter (≈1.3 ms) that keeps the preset under the **CEILING** (`-24` to `0 dBFS`, default `-1 dBFS`); a final safety clamp means the ceiling is never exceeded. It protects ears and speakers from loud imported samples or extreme resonance / drive settings. **GAIN REDUCTION** shows how hard it works: if it is always busy, lower AMP GAIN instead.
+- The FX chain banner shows `AMP … · LIM …` between FX 2 and the Master FX sends.
+
+### Dual Per-Preset Insert FX Slots (Slot 1 → Slot 2)
+
+Each preset can load up to **2 independent stereo insert processors** wired in series (`Slot 1 → Slot 2`), each with an **Enable/Bypass** switch, **Wet/Dry Mix**, three algorithm-specific parameters (`Param 1`, `Param 2`, `Param 3`), and optional `MIDI A–P` modulation targets (`InsertFx1Mix`, `InsertFx1Param`, `InsertFx2Mix`, `InsertFx2Param`):
+
+| Insert FX Algorithm | Param 1 | Param 2 | Param 3 |
+|---|---|---|---|
+| **Off (Bypass)** | — | — | — |
+| **Stereo Ensemble Chorus** | Rate (`0.15–4.00 Hz`) | Depth (`0–100%`) | Tone (`0–100%`) |
+| **4-Stage Stereo Phaser** | Rate (`0.08–4.28 Hz`) | Depth (`0–100%`) | Feedback (`0–82%`) |
+| **Jet Stereo Flanger** | Rate (`0.08–3.28 Hz`) | Depth (`0–100%`) | Feedback (`0–82%`) |
+| **Ping-Pong Tape Delay** | Time (`35–795 ms`) | Feedback (`0–88%`) | Damp / Tone (`0–100%`) |
+| **Tube / Tape Overdrive** | Drive (`0–100%`) | Tone (`0–100%`) | Output Trim (`35–150%`) |
+| **3-Band Tilt EQ** | Low Shelf (`±9.0 dB`) | High Shelf (`±9.0 dB`) | Mid Body (`±7.0 dB`) |
+| **Stereo Tremolo / Auto-Pan** | Rate (`0.25–12.00 Hz`) | Depth (`0–100%`) | Stereo Spread (`0–100%`) |
+| **Vintage 12-Bit / Lo-Fi Crush** | Bit Depth (`16 → 2 bit`) | Downsample (`1x–20x`) | LPF Tone (`0–100%`) |
+
+---
+
+## 9. 24-Slot Modulation Matrix & Cord-to-Cord Routing
+
+Each channel has a **24-slot Modulation Matrix** (`Coord 01` – `Coord 24`) modeled directly on the E-MU Emulator Cord engine, shown in 3 columns of 8 cords; each cord's **AMOUNT** is an encoder (drag vertically, `Shift` = fine, wheel = step, double-click = 0). Presets saved with 16 cords load with the extra 8 empty. Every slot links a **Source** to a **Destination** with a bipolar **Amount** (`-100%` to `+100%`).
+
+### Views: PATCH BAY · PIN MATRIX · CLASSIC
+The same 24 cords can be edited in three views (buttons in the page header; the visual mode you used last is remembered):
+- **PATCH BAY** — sources on the left, destinations on the right, a cable for each cord; drag the depth pill on the selected cable.
+- **PIN MATRIX** — a grid with sources as rows (`S01…`) and destinations as columns (`D01…`, plus `C01…` columns for each active cord, for cord-to-cord). A pin at a crossing is a cord: its size shows the depth, a hollow ring means a negative amount, `×2` marks two cords on the same crossing.
+  - Click an empty crossing to patch (first free cord, +45%); click a pin to select it (row and column are highlighted); double-click a pin to unpatch.
+  - Depth: drag a pin up/down, mouse wheel over it (`Shift` = ±10%), or the footer slider; **0** resets, **±** inverts, **UNPATCH** removes it.
+  - **SHOW USED / ALL**: only the sources and destinations in use, or the full catalog grouped by section.
+  - Removing a cord also removes the cords that were modulating it.
+- **CLASSIC** — the 3 × 8 cord table with source / amount encoder / destination per row.
+
+### Available Sources (25)
+- **Performance**: `Velocity`, `KeyTrack`, `ModWheel CC1`, `Aftertouch`
+- **Envelopes**: `Env 1 (Amp)`, `Env 2 (Filter)`, `Env 3 (Aux)`
+- **LFOs**: `LFO 1`, `LFO 2`
+- **Hardware Macros**: `MIDI A` through `MIDI P` (16 global macros)
+- **Sequencer**: `SEQ P1` through `SEQ P8` (per-step parameters of the part's sequence)
+
+### Available Destinations (33)
+- **Voice & Pitch**: `Pitch (±12 st)`, `Amp Level`, `Pan`, `Sample Start`
+- **Z-Plane Filter**: `Filter Cutoff`, `Filter Resonance`, `Filter Morph`, `Filter Drive`
+- **LFOs**: `LFO 1 Rate`, `LFO 2 Rate`
+- **Synth (SYNTH mode)**: `Synth Sub Level`, `Synth Noise Level`, `Synth Detune (±50 ct)`, `Synth FM Amount`, `Synth FM Ratio (±7.5x)`
+- **Slide**: `Slide Time (0..5 s)` — moves the SLIDE knob position (±100% = the whole OFF..5 s range), so a preset with SLIDE OFF can glide through a cord. Read at each note (e.g. `Velocity → Slide Time`: only hard notes glide) and while gliding (LFO / Mod Wheel change the speed). MIDI CC 65 Portamento Off still disables it.
+- **Effects**: `Master FX 1 Send (Aux A)`, `Master FX 2 Send (Aux B)`, `Preset FX 1 Mix`, `Preset FX 1 Param 1`, `Preset FX 2 Mix`, `Preset FX 2 Param 1`
+- **Cord-to-Cord**: `Coord 01 Amt` through `Coord 24 Amt`
+
+### Matrix Templates
+
+**TEMPLATES…** on the Modulation Matrix page works the same way for the whole matrix: save the 24 cords (cord-to-cord included) under a name, and apply them to another preset (the preset's matrix is replaced).
+
+### How Cord-to-Cord Modulation Works
+Any slot can modulate the **depth (`Amount`) of another slot**. For example:
+1. **Coord 01**: `LFO 1` → `Pitch` (`Amount: 0%`)
+2. **Coord 02**: `ModWheel CC1` → `Coord 01 Amt` (`Amount: +22%`)
+
+Now pushing the Mod Wheel smoothly scales the amount of LFO 1 vibrato without needing a hardwired vibrato bus. You can apply the exact same technique to scale filter morph depth with Aftertouch, or scale FX send motion with Env 3.
+
+---
+
+## 10. Output & Multi-Out Bus Matrix
+
+The **OUTPUT & BUS MATRIX** page controls studio multi-channel audio routing and the two global Master Aux FX engines:
+
+- **16-Channel Bus Assignment**: Route each of the 16 MIDI channels independently to:
+  - **8 Stereo Buses**: `OUT 1/2`, `OUT 3/4`, `OUT 5/6`, `OUT 7/8`, `OUT 9/10`, `OUT 11/12`, `OUT 13/14`, `OUT 15/16`
+  - **8 Mono Direct Outputs**: `MONO 1` through `MONO 8`
+- **Stereo Downmix Mode**: When using a standard 2-channel laptop or headphone interface, enable **Force Stereo Downmix (OUT 1/2)** to fold all active buses cleanly into stereo `MAIN 1/2` without losing channels assigned to `OUT 3/4`–`15/16`.
+- **Master FX 1 (Aux A — Algorithmic Reverb)**: Adjustable room size/decay, high-frequency damping, return level, and selectable stereo return bus (`MAIN 1/2` through `SUB 15/16`).
+- **Master FX 2 (Aux B — Stereo Chorus / Delay)**: Adjustable delay/chorus time, feedback, modulation depth, return level, and selectable stereo return bus.
+- **Per-Bus Meters & Soft Limiter**: Each stereo bus has independent L/R level metering and a transparent soft-clipping limiter to prevent harsh digital overs.
+
+---
+
+## 11. Keymap & Sample Zones (`.E4B`, `.SF2`, `.SFZ`, `.WAV`)
+
+The **KEYMAP & ZONES** page lets you inspect, edit, and build multisampled instruments with up to 4-point cubic Hermite interpolation and click-free crossfaded looping.
+
+### Importing Samples & Banks
+
+1. **E-MU `.E4B` Banks (`IMPORT .E4B`)**:
+   - Opens the native binary **E-MU `.E4B` (FORM/E4B0 IFF)** parser supporting both classic big-endian EOS hardware banks and little-endian Emulator X conversions.
+   - Extracts preset tables (`TOC1` / `E4P1`), key/velocity splits, root keys, loop markers, and 16-bit PCM sample audio (`E4S1`).
+   - Inside the `.E4B` Bank Browser, you can audition and load a single preset onto the selected channel **or** import the entire `.E4B` bank directly into a new or existing SY.CORE Z-16 bank.
+2. **SoundFont 2 (`IMPORT .SF2`)** — KEYMAP & ZONES and the Bank & Preset Manager:
+   - Opens the same bank browser as `.E4B`: load one preset onto the part, or **MERGE TO BANK** (with sample extraction to WAV, so the bank doesn't need the `.sf2` any more).
+   - Per zone: key / velocity ranges, root key, coarse / fine tune and sample pitch correction, attenuation, pan, sample start and loops. Linked stereo samples become one stereo zone.
+   - Articulation (taken from the zone that plays middle C, since a SY.CORE program has one articulation and SF2 one per zone): volume envelope → ENV 1, modulation envelope → ENV 2 (filter) and ENV 3 (pitch), the 2-pole resonant filter → Z-Plane `LP12 CLSC`, modulation LFO → LFO 1, vibrato LFO → LFO 2, reverb / chorus sends → Master FX 1 / 2.
+   - SF2 default modulators in the Modulation Matrix: velocity → filter cutoff (unless the file switches it off), mod wheel and channel pressure → vibrato depth (cord-to-cord on the vibrato slot); custom modulators from velocity / mod wheel / pressure to cutoff, attenuation or pan are translated, the others are listed as warnings.
+   - **BATCH .SF2 / .ZIP** — Pick several `.sf2` and / or `.zip` files at once (every `.sf2` inside a zip is used; macOS `__MACOSX` entries are skipped). Choose **one bank per .sf2** (named after the SoundFont) or **all into one new bank**. Every preset is merged with its samples extracted to WAV; a progress window shows file and preset, and a summary reports presets, banks and any file that failed.
+3. **`.SFZ` Instruments (`LOAD .SFZ`)**:
+   - Imports standard `.sfz` multisample definitions including `<group>` and `<region>` key ranges, velocity layers, `pitch_keycenter`, tuning, and loop tags.
+4. **`.WAV` Multisample Folder (`LOAD .WAV FOLDER`)**:
+   - Scans a folder of `.wav` files and automatically detects pitch note names (e.g. `Piano_C3.wav`, `Bass_F#2.wav`, `60_Lead.wav`) to build a full chromatic keyboard map automatically.
+
+### Zone Editing Parameters
+Select any zone in the keymap table or interactive keyboard split bar to edit:
+- **Key Range**: `Low Key` – `High Key` (`C-1` to `G9`)
+- **Velocity Range**: `Low Vel` – `High Vel` (`0` – `127`)
+- **Pitch**: `Root Key`, `Fine Tune (cents)`
+- **Playback & Loop**: `Gain`, `Pan`, `Sample Start`, `Loop Enable`, `Loop Start`, `Loop End`
+
+---
+
+## 12. Bank, Preset & Category Manager
+
+Click **BANKS & PRESETS** (or the OLED preset title) to open the full **Bank & Preset Manager** modal.
+
+### Bank Management
+- **Active Bank Selector**: Switch instantly between the **Factory Bank** and any custom user or imported `.E4B` banks.
+- **Create / Rename / Delete Banks**: Organize presets into dedicated project or genre banks (stored as `.x3bank.json` files).
+- **Import / Merge Banks**: Import external `.x3bank.json` or `.E4B` banks as a new bank or merge them into an existing bank.
+- **Save Preset to Bank**: Store edited or newly generated patches into the active bank with a custom name and category.
+
+### Sound Packs (`.z16`)
+A sound pack is one ready-to-share file holding a whole bank **and all its samples**.
+- **CREATE PACK**: Builds a pack from the active bank. Enter the pack name (defaults to the bank name), optional author and description, then **SAVE .Z16** and pick where to save it. Sample files are copied, samples coming from `.E4B` / `.SF2` sources are rendered to WAV. If some zone samples cannot be found, the toast reports how many.
+- **IMPORT PACK**: Pick a `.z16` (a plain `.zip` with the same layout is accepted too). The bar shows the pack name, preset and sample counts and author (hover for description and categories); edit the **bank name** to rename it, then **IMPORT**. The pack becomes a new bank (its samples go to `banks/<bank>_samples/`); if the name is taken, the field turns amber and a ` (2)` suffix is added. Categories used by the pack that you don't have are added to the category list.
+- **Format**: zip with `manifest.json` (name, author, description, counts, categories, app version), `bank.x3bank.json` and `bank_samples/`. Paths inside the archive cannot escape the import folder.
+
+### Search, Category Filter & Bulk Category Assignment
+- **Find Search Input (Min. 3 Characters)**: Type 3 or more characters to instantly filter the preset list by preset name or category; click **Clear (`×`)** to reset.
+- **Category Filter Dropdown**: Filter the bank list to show **All Categories** or only presets matching a specific category. Works in combination with the text search.
+- **Source Filter Dropdown**: Show **All Sources** or only presets of one kind — **Synth** (oscillators, no samples), **E4B**, **SF2**, **SFZ** or **WAV** (WAV folder / other samples). Only the sources present in the bank are listed, with counts; each row shows a colored source tag. Combines with category, search and favorites. Presets saved before this version get their source from their samples (E4B / SF2 references) or their import category.
+- **Multi-Selection (`SELECT ALL` / `DESELECT ALL`)**:
+  - Check individual presets, or hold **`Shift` + Click** to select a contiguous range.
+  - **SELECT ALL** selects every preset currently visible under the active search/category filter.
+  - **DESELECT ALL** clears the current selection.
+- **Bulk Assign Category (`ASSIGN CAT`)**: Pick a target category and click **ASSIGN CAT** to reclassify all selected presets at once (persisted immediately to disk).
+- **Move / Copy to another bank (`MOVE` / `COPY`)**: Select presets (checkboxes, `Shift`+click, SELECT ALL), choose the target bank in **To: …** and click **MOVE** (removed from the active bank) or **COPY** (kept in both). A name already in the target bank gets ` (2)`, ` (3)`…; favorites follow the moved presets; samples are not duplicated (the presets keep pointing to the same sample files).
+
+### Category Management (`MANAGE CATEGORIES`)
+Click **MANAGE CATS** inside the Bank & Preset Manager to open the inline Category Manager:
+- **Add Category**: Create new custom categories (immediately available in filters, preset saving, and assignment menus).
+- **Rename Category**: Rename an existing category—automatically updates every matching preset across all saved banks and refreshes the live channels.
+- **Delete Category**: Remove an unused or unwanted category; any presets using that category are safely reassigned to `User`.
+- All custom categories persist in `categories.json`.
+
+---
+
+## 13. Parametric Z-Plane Preset Generator
+
+The **PRESET GEN** page generates complete, musical, stage-ready Z-Plane patches tailored to the currently selected channel—including oscillator/FM synthesis, Z-Plane Frame A/B morph pairs, tailored DADSR envelopes, dual LFOs, automatic `MIDI A–H` + Cord-to-Cord modulation, and matched dual Preset Insert FX + Master FX sends.
+
+### 16 Instrument Categories
+
+| Category | Synthesis & Shaping Profile |
+|---|---|
+| **Pad** | Lush slow-swell stereo layers, vocal/analog Z-Plane morphing, chorus/reverb |
+| **Lead** | Cutting resonant solos, expressive velocity/modwheel vibrato, tape delay/drive |
+| **Bass** | Tight sub-reinforced foundations, punchy filter envelopes, controlled low-end drive |
+| **Keys** | Classic polyphonic synth keys, clavinets, and bright harmonic bells |
+| **Electric Piano** | Rhodes / Wurlitzer / DX tine FM synthesis, velocity-to-bark & brightness, auto-pan/tremolo, phaser/chorus, Cmaj9 auditioning |
+| **Piano** | Acoustic grand/upright hammer transient + harmonic body, velocity-scaled spectral tilt EQ, natural string decay & hall reverb, Cmaj9 auditioning |
+| **Pluck** | Percussive fast-decay envelopes, ping-pong delay, snappy resonant filter |
+| **Drone** | Long evolving harmonic beds, slow multi-bar LFOs, deep Z-Plane spectral drift |
+| **Arp/Seq** | Tempo-synced rhythmic sequences and tight gated envelopes |
+| **Brass** | Polyphonic analog brass swells with delayed pitch/filter bloom |
+| **Choir** | Vocal Formant (`Ah` / `Ee` / `Oo`) Z-Plane morph beds |
+| **Strings** | Ensemble detuned saw layers with slow bow attack and stereo chorus |
+| **FX/Atmos** | Experimental soundscapes, metallic comb sweeps, sample-and-hold motion |
+| **Metallic** | Inharmonic FM bell and comb-resonator percussion/textures |
+| **Organ** | Drawbar organ: OSC A 8' (Sine tonewheel or Square combo), OSC B sine at 4' / 2 2/3' / 2', SUB 16'; gate envelope with key click, LFO vibrato (MIDI A / Mod Wheel deepen it), low resonance, Chorus / Tremolo / Drive |
+| **Drum/Perc** | One-shot percussion: Sine kick / tom / conga with an ENV 3 pitch drop, Noise hat / shaker / snare / clap through HP / BP, FM cowbell / rim / clave; ENV LENGTH sets the decay, mostly dry; the name follows the sound |
+
+### 9 Character Moods
+`Dark` · `Bright` · `Warm` · `Aggressive` · `Ethereal` · `Acid` · `Vintage` · `Cyber` · `Hypnotic`
+
+### Generator Controls
+- **Z-Plane Morph Focus**: `Auto`, `Analog LP24 → Peak Tilt`, `Analog Ladder 24` (LADDER 24 on A, mostly pure ladder with a little LP12 / Peak Tilt colour, resonance a bit higher), `Vocal Formant Morph`, `Acid Resonant → Phaser Notch`, `Metallic Comb → Bandpass`, or `HP24 Air → Classic LP12`. `Auto` also picks the ladder for Bass, Dark, Acid, Warm and Vintage sounds and now and then elsewhere.
+- **Macro DNA Sliders**: **Evolving / Movement**, **Brightness / Cutoff**, **Resonance & Drive**, **Harmonic Density / FM**, and **Envelope Length**.
+- **Options**:
+  - **Keep Loaded Samples** — Generates fresh Z-Plane filter, envelope, modulation, and FX architecture *on top of* your currently loaded `.E4B` / `.SFZ` / `.WAV` multisamples.
+  - **Auto MIDI A–H + Cord-to-Cord** — Automatically wires expressive front-panel macros and Cord-to-Cord depth routings.
+  - **Auto-Audition** — Plays a musical preview phrase immediately after generating or mutating.
+- **Actions**:
+  - **RANDOMIZE DNA** — Picks a fresh random category, mood, and DNA balance.
+  - **GENERATE PATCH** — Synthesizes a brand-new preset onto the selected channel.
+  - **MUTATE ±18%** — Creates subtle musical variations of the current patch without losing its core identity.
+  - **AUDITION** — Triggers a category-appropriate preview (e.g., rich Cmaj9 voicings for Piano / Electric Piano, basslines for Bass, chords for Pads).
+  - **SAVE** — Saves the generated preset into a bank (with category), as a `.json` file or in the 16-part multi (same as SAVE on the Main Panel).
+  - **Recent History**: Click any recently generated patch in the history list to recall it instantly.
+
+### Spectrum & Harmonics
+
+Below the patch preview, **SPECTRUM & HARMONICS** shows what the generated sound is made of. One note (choose `C2`–`C5`) of the current part's program is rendered inside the engine through the whole preset—oscillator or samples, Z-Plane filter, envelopes, insert FX, AMP and LIMITER—and analysed in its sustained part (left and right apart, so the beating of detuned oscillators doesn't show as false notches). It runs after every GENERATE / MUTATE, when the page opens and on **ANALYZE**. Indicative, not a measuring instrument.
+
+- **Spectrum** (top): level per frequency band, 20 Hz – 20 kHz, with the spectral centroid marked. The small amber ticks are the harmonics of the note: peaks on the ticks are the note itself (on a high note they are few and far apart—that is normal); strong peaks *between* ticks are inharmonic partials, the metallic part.
+- **Harmonics 1–32** (bottom): level of each harmonic of the note in dB; odd harmonics amber, even cyan; dim bars are more than 40 dB down.
+- **BRIGHTNESS** — Spectral centroid (red above 3.5 kHz: bright / harsh).
+- **HARMONICS** — How many harmonics are within 40 dB of the loudest (red above 24: very dense).
+- **ODD/EVEN** — Above 0 dB: odd overtones dominate (hollow, square / clarinet-like); below: even-rich (warmer, saw / tube-like).
+- **INHARMONIC** — Energy off the harmonic series: noise, detune beating, FM or comb partials (red above 35 %: metallic / noisy).
+
+The generator favours an analog character: saw / square / sub oscillators with low-pass filter pairs, moderate resonance and drive, gentle detune; FM, comb, phaser and formant colours are reserved to keys, electric piano, metallic, FX, choir and a few moods.
+
+---
+
+## 13b. Drum Machine
+
+The **DRUMS** page is a step-sequenced drum section: **11 tracks × 16 steps** (velocity, accent, ratchet, per-track length), **8 patterns A–H** with quantized switching, **Chain**, **Fill / Autofill**, **Stop@end**, **Repeater**, **Swing**, a **style generator** (20 styles, Simple / Complex), a **Euclidean** generator, **MIDI file import**, **presets** and **MIDI Learn**.
+
+- Each track plays a MIDI note on a part (default part 10, GM drum map), so the drums use the Z-16's parts, mixer, FX and outputs. **SYNTH KIT** builds the synthesized **Z16 Synth Kit** on the drum part; **⤓** loads your own sample per track.
+- It runs sample-accurate in the audio engine on the internal BPM or the external MIDI clock, and follows MIDI Start / Stop and the DAW transport.
+- The state is saved automatically; presets go in `drum_presets/`.
+
+Full reference: [`docs/DRUM_MACHINE.md`](docs/DRUM_MACHINE.md).
+
+## 14. MIDI Settings, MIDI Learn & Default CC Chart
+
+Open **MIDI** to connect hardware MIDI keyboards, sequencers, or virtual MIDI ports (such as loopMIDI or IAC Driver):
+
+- **MIDI Input Device**: Select an input and click **REFRESH PORTS** if you connect a device after startup. The port is saved (`device_config.json`) and reconnected by name at the next launch.
+- **16-Channel Multitimbral Receive**: By default MIDI channels 1–16 drive `CH 01` – `CH 16`. Use the **IN** column of the [Mixer](#5-16-channel-part-mixer) to move a part to another MIDI channel or to [layer](#layers-several-parts-on-one-midi-in) several parts on one.
+- **Live MIDI Monitor**: Off at every launch (**MONITOR: ON / OFF**, cyan **MON** LED in the top bar while on). Shows every incoming message; **NOTES** filter and **PAUSE**. Keep it off while playing: when off, the MIDI thread formats and queues nothing.
+- **INTERNAL / CLOCK BPM**: internal tempo, followed automatically from incoming MIDI clock. **MIDI PANIC** silences everything.
+- **MIDI Learn (`MIDI A` – `MIDI P`)**:
+  1. Click **LEARN** on any macro slot (`MIDI A` – `MIDI P`), or use **MIDI LEARN** in the top bar and click a knob.
+  2. Move any physical knob, fader, or encoder on your MIDI controller.
+  3. SY.CORE Z-16 binds that CC number to the macro and saves it with your Multi-Setup.
+- **Per-channel macro values**: the CC ↔ macro binding is global, but the value moves only the parts listening to the MIDI channel the CC arrives on. A CC on MIDI channel 1 mapped to `MIDI K` changes `MIDI K` on the parts receiving channel 1 only; the other parts keep their own `MIDI K`. The on-screen `MIDI A–P` knobs and loading a Multi-Setup set the value on every part.
+- **EXPORT CC .JSON**: Saves all MIDI CC assignments and their routings as a JSON file.
+
+### Keyboard Split
+
+The **KEYBOARD SPLIT** panel (MIDI page) divides one keyboard into up to **3 note ranges**, each playing its own parts:
+
+- **SPLIT: ON / OFF** switches it. **KEYBOARD MIDI CH** is the keyboard's MIDI channel: its notes play by range instead of going to the parts' MIDI IN; its bend, wheel, aftertouch, sustain and CCs reach every split's parts. Other MIDI channels work as usual.
+- Each **SPLIT 1–3** has an on / off box, the **lowest** and **highest** note of its range, and the **parts** it plays (click 1–16, more than one = a layer). Ranges may overlap: a note in two ranges plays both. The bar above shows the ranges over the 128 notes.
+- **LATCH** per split: notes stay on after the key is released. **FIFO** = a new note releases the oldest, **BLOCK** = new notes are ignored while **HOLD** (1–5) notes are latched. LATCH OFF releases the latched notes. **LEARN** + move a controller (button, pedal) assigns a CC that switches the split's LATCH on each press (value ≥ 64); **✕** forgets it. The part's own LATCH (Mixer) still applies on top.
+- The split is saved automatically (`keyboard_split.json` in the data folder) and restored at the next launch. **EXPORT** / **IMPORT** save and load it as a `.json` file.
+
+### Standard MIDI Implementation Chart
+
+| MIDI Message | Function |
+|---|---|
+| **Note On / Note Off** | Voice trigger & release on every part listening to that MIDI channel (velocity sensitive). Can drive the sequencer (TRIGGER KEY, KEY FOLLOW) or a learned sequencer trigger |
+| **Pitch Bend** | Part pitch bend (`±2` semitones default) |
+| **CC #1 (Mod Wheel)** | `ModWheel` source in Modulation Matrix & Preset FX sends |
+| **Channel Pressure** | `Aftertouch` source in Modulation Matrix |
+| **CC #0 / CC #32** | Bank Select MSB / LSB for the next Program Change |
+| **CC #5 (Portamento Time)** | SLIDE time of the parts on that MIDI channel (`0` = off … `127` = 5 s), overriding the preset's SLIDE |
+| **CC #7 (Volume)** | Set the volume on that MIDI channel (`0` = off … `127` = max) |
+| **CC #65 (Portamento On/Off)** | `0–63` turns SLIDE off, `64–127` back on |
+| **CC #64 (Sustain Pedal)** | Hold / damper pedal per part |
+| **CC #120 / CC #123** | All Sound Off / All Notes Off per part |
+| **Any CC mapped to `MIDI A–P`** | Macro value (default CC #20–#35) on the parts listening to that MIDI channel |
+| **CC assigned to SEQ DENSITY** | Live sequencer density (`0–127` → `0–100%`) |
+| **Program Change (0–127)** | Loads a preset (with Bank Select) on every part listening to that MIDI channel whose **PC** box is ticked in the Mixer |
+| **MIDI Clock (`0xF8`)** | External BPM for tempo-synced LFOs; locks the sequencers when SEQ CLOCK = AUTO |
+| **Start / Continue / Stop** | Start (from step 1) / resume / stop the enabled sequencers in TRIGGER TRANSPORT |
+
+### Default `MIDI A` – `MIDI P` Macro CC Assignments
+
+| Macro | Default CC | Macro | Default CC |
+|---|---|---|---|
+| **MIDI A** | CC #20 | **MIDI I** | CC #28 |
+| **MIDI B** | CC #21 | **MIDI J** | CC #29 |
+| **MIDI C** | CC #22 | **MIDI K** | CC #30 |
+| **MIDI D** | CC #23 | **MIDI L** | CC #31 |
+| **MIDI E** | CC #24 | **MIDI M** | CC #32 |
+| **MIDI F** | CC #25 | **MIDI N** | CC #33 |
+| **MIDI G** | CC #26 | **MIDI O** | CC #34 |
+| **MIDI H** | CC #27 | **MIDI P** | CC #35 |
+
+---
+
+## 15. Audio Settings & Multi-Channel Hardware I/O
+
+Open **AUDIO** to configure your studio audio interface:
+
+- **Audio Driver / Host**: Select between available native hosts (e.g., `WASAPI`, `ASIO` if compiled with `--features asio`, `CoreAudio`, `ALSA`, or `JACK`).
+- **Output Device**: Choose any connected stereo or multi-channel audio interface. SY.CORE Z-16 automatically detects the interface's available hardware output channels.
+- **Sample Rate**: Choose `44100 Hz`, `48000 Hz` (recommended), `88200 Hz`, or `96000 Hz`.
+- **Buffer Size**: Choose `64`, `128`, `256` (balanced default), `512`, or `1024` samples. Lower buffers reduce playing latency; higher buffers provide extra CPU headroom for heavy 128-voice multitimbral sessions.
+- **Apply Audio Configuration**: Hot-restarts the real-time audio stream cleanly without losing your loaded presets or Multi-Setup. Driver, device, sample rate and buffer are saved and restored at startup.
+- **CPU & Multi-Core DSP Engine**: **Audio DSP Worker Threads** (Auto recommended), **App CPU Core Limit**, and **Idle Channel & FX Auto-Sleep** (silent parts and FX stop using CPU). Click **APPLY CPU & THREADING**; the meters show DSP load, active voices and awake channels.
+
+---
+
+## 16. Factory Bank Reference & Data Storage
+
+### Built-In Factory Presets (`00_Factory_Bank`)
+
+| # | Preset Name | Category | Highlights |
+|---|---|---|---|
+| **01** | **Z-Plane Acid Lead** | Lead | Resonant `LP24` → `PHASER 6S` morph, velocity-driven bite, overdrive & tape delay |
+| **02** | **Formant Choir Pad** | Pad | Vocal `FORMNT AH` → `FORMNT EE` morphing choir, lush ensemble chorus & hall reverb |
+| **03** | **Analog Sub Bass** | Bass | Tight low-end `LP24` foundation with sub oscillator and punchy filter envelope |
+| **04** | **Metallic FM Keys** | Keys | Bell-like FM harmonics through `METL COMB` Z-Plane morph and stereo ping-pong delay |
+
+### Persistent User Data Directory
+
+SY.CORE Z-16 stores user banks, individual presets, Multi-Setups, and custom categories in its local application data folder:
+
+```text
+<AppData>/SY.CORE Z-16/
+├── banks/
+│   ├── 00_Factory_Bank.x3bank.json     # Built-in Factory Bank (editable/extendable)
+│   └── <Custom_Bank>.x3bank.json       # User & imported .E4B banks (with embedded sample refs)
+├── presets/
+│   └── *.json                          # Individual channel preset JSON files
+├── multis/
+│   └── *.json                          # 16-channel Multi-Setup snapshots
+├── categories.json                     # Persistent custom & default preset categories
+├── templates.json                      # PRESET FX and Modulation Matrix templates
+├── favorites.json                      # Favorite presets (star in the Bank & Preset Manager)
+├── last_bank.json                      # Last active bank, restored at startup
+├── last_session.x3multi.json           # The 16 parts, saved every 5 s when changed and on exit
+├── seq_session.json                    # Sequence session (generated / stored sequences)
+├── device_config.json                  # MIDI input, audio device, SEQ CLOCK / DENSITY settings
+└── audio_config.json                   # Audio CPU / threading settings
+```
+
+The last session (banks, the 16 parts with their mix, MIDI IN, LATCH and sequences) is restored at every launch.
+
+---
+
+## 17. Troubleshooting & Performance Tips
+
+- **No sound on a specific channel (`CH 02`–`CH 16`)**:
+  - Check **MIXER** to confirm the part is not muted (`M`) and no other part is soloed (`S`).
+  - Check the part's **IN** column: it may listen to another MIDI channel.
+  - If its sequencer uses TRIGGER **KEY** and SEQ is enabled, the part's notes start the sequence instead of sounding directly.
+  - Check **OUTPUT & BUS MATRIX**: if the channel is routed to `OUT 3/4`–`15/16` on a 2-channel stereo interface, enable **Force Stereo Downmix (OUT 1/2)** or route the channel to `OUT 1/2`.
+- **Audio crackles or dropouts**:
+  - Increase **Buffer Size** in **AUDIO** (e.g., from `128` to `256` or `512` samples) and ensure your audio driver is set to `48000 Hz`.
+  - Click **STATUS** in the top bar (MIDI PANIC) if long-release ambient pads accumulate near 128 simultaneous voices.
+  - Keep the **Live MIDI Monitor** off while playing.
+- **MIDI controller knobs not moving `MIDI A–P`**:
+  - Verify your controller is selected and active in **MIDI**.
+  - Use **MIDI Learn** on each macro slot (`MIDI A`–`MIDI P`) to match your hardware controller's CC numbers.
+- **Preset Prev/Next only cycling a few presets**:
+  - Check the category button on the Main Panel OLED display—if it is glowing green with a `FLT x/y` badge, a category filter is active. Click the category readout and select **`All Categories`** to browse the entire bank again.
+- **`.E4B` bank loads with quiet or transposed zones**:
+  - Inspect individual zone **Root Key** and **Gain** values on the **KEYMAP & ZONES** page, or enable **Keep Loaded Samples** in **PRESET GEN** to wrap classic E4B samples in a fresh Z-Plane filter and FX chain.
+- **A Program Change loads the same preset on every part of a layer**:
+  - Untick **PC** in the Mixer on the parts that must keep their own preset.
+- **The sequencer drifts against an external sequencer / DAW**:
+  - Set **SEQ CLOCK** to **AUTO (MIDI CLOCK)** and send MIDI clock; **EXT** next to BPM confirms the lock.
