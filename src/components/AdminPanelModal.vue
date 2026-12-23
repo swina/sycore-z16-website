@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
+import { RACK_SCREENS, type RackScreen } from '../data/z16Data';
 import {
   Check,
   Download,
@@ -12,7 +13,6 @@ import {
   Pencil,
   Plus,
   RefreshCw,
-  Sparkles,
   Trash2,
   Upload,
   X,
@@ -55,11 +55,11 @@ const {
   compressImageFile,
   createGalleryImage,
   updateGalleryImage,
+  saveScreenReplacement,
   deleteGalleryImage,
   createDownloadItem,
   updateDownloadItem,
   deleteDownloadItem,
-  seedStarterDownloads,
   refreshGalleryImages,
   refreshDownloads,
 } = useZ16Store();
@@ -95,6 +95,32 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape));
 // GALLERY FORM STATE
 // ==========================================
 const editingImageId = ref<string | null>(null);
+
+// The site's own 13 screens: a replacement is the gallery image with the screen's id
+const replacements = computed(() => new Map(galleryImages.value.map((item) => [item.id, item])));
+const extraImages = computed(() => galleryImages.value.filter((item) => !RACK_SCREENS.some((s) => s.id === item.id)));
+const editingScreen = computed(() => RACK_SCREENS.find((s) => s.id === editingImageId.value) ?? null);
+
+function startReplaceScreen(screen: RackScreen) {
+  const current = replacements.value.get(screen.id);
+  startEditImage(
+    current ?? {
+      id: screen.id,
+      tabLabel: screen.tabLabel,
+      title: screen.title,
+      group: screen.group,
+      imageUrl: screen.image,
+      alt: screen.alt,
+      summary: screen.summary,
+      highlights: screen.highlights,
+      keySpecs: screen.keySpecs,
+      published: true,
+      sortOrder: RACK_SCREENS.indexOf(screen),
+      createdBy: '',
+    },
+  );
+  imageInputMode.value = 'upload';
+}
 const imageInputMode = ref<'upload' | 'url'>('upload');
 const isDraggingFile = ref(false);
 const compressingImage = ref(false);
@@ -245,7 +271,11 @@ async function submitImageForm() {
       sortOrder: imageForm.sortOrder,
     };
 
-    if (editingImageId.value) {
+    if (editingScreen.value) {
+      const { id, tabLabel } = editingScreen.value;
+      await saveScreenReplacement(id, payload);
+      galleryFeedback.value = { type: 'ok', text: `“${tabLabel}” aggiornata in tutto il sito.` };
+    } else if (editingImageId.value) {
       await updateGalleryImage(editingImageId.value, payload);
       galleryFeedback.value = { type: 'ok', text: 'Immagine aggiornata nella galleria Rack Explorer.' };
     } else {
@@ -292,7 +322,10 @@ async function handleDeleteImage(id: string) {
     await deleteGalleryImage(id);
     if (editingImageId.value === id) resetImageForm();
     confirmDeleteImageId.value = null;
-    galleryFeedback.value = { type: 'ok', text: 'Immagine rimossa.' };
+    galleryFeedback.value = {
+      type: 'ok',
+      text: RACK_SCREENS.some((s) => s.id === id) ? 'Immagine originale ripristinata.' : 'Immagine rimossa.',
+    };
   } catch (error) {
     galleryFeedback.value = {
       type: 'err',
@@ -306,13 +339,12 @@ async function handleDeleteImage(id: string) {
 // ==========================================
 const editingDownloadId = ref<string | null>(null);
 const downloadSubmitting = ref(false);
-const seedingStarters = ref(false);
 const downloadFeedback = ref<{ type: 'ok' | 'err'; text: string } | null>(null);
 const confirmDeleteDownloadId = ref<string | null>(null);
 
 const downloadForm = reactive({
   title: '',
-  version: 'v2.4.0',
+  version: '',
   category: 'Standalone App' as DownloadCategory,
   platform: 'Windows' as DownloadPlatform,
   fileSize: '',
@@ -328,7 +360,7 @@ const downloadForm = reactive({
 function resetDownloadForm() {
   editingDownloadId.value = null;
   downloadForm.title = '';
-  downloadForm.version = 'v2.4.0';
+  downloadForm.version = '';
   downloadForm.category = 'Standalone App';
   downloadForm.platform = 'Windows';
   downloadForm.fileSize = '';
@@ -435,24 +467,6 @@ async function handleDeleteDownload(id: string) {
   }
 }
 
-async function handleSeedStarters() {
-  seedingStarters.value = true;
-  downloadFeedback.value = null;
-  try {
-    await seedStarterDownloads();
-    downloadFeedback.value = {
-      type: 'ok',
-      text: '4 pacchetti starter SY.CORE Z-16 creati nella sezione Download.',
-    };
-  } catch (error) {
-    downloadFeedback.value = {
-      type: 'err',
-      text: error instanceof Error ? error.message : 'Errore durante il popolamento starter.',
-    };
-  } finally {
-    seedingStarters.value = false;
-  }
-}
 
 async function refreshAll() {
   await Promise.all([refreshGalleryImages(), refreshDownloads()]);
@@ -615,16 +629,6 @@ async function refreshAll() {
                 </button>
               </div>
 
-              <button
-                v-if="activeTab === 'downloads'"
-                type="button"
-                :disabled="seedingStarters"
-                class="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 transition-colors hover:bg-emerald-500/20 disabled:opacity-50"
-                @click="handleSeedStarters"
-              >
-                <Sparkles class="h-3.5 w-3.5" />
-                <span>{{ seedingStarters ? 'Popolamento…' : 'Popola 4 Release Starter' }}</span>
-              </button>
             </div>
 
             <!-- ========================================== -->
@@ -638,7 +642,7 @@ async function refreshAll() {
               <form class="space-y-4 lg:col-span-7" @submit.prevent="submitImageForm">
                 <div class="flex items-center justify-between">
                   <h3 class="font-display text-base font-semibold text-white">
-                    {{ editingImageId ? 'Modifica Immagine Galleria' : 'Carica Nuova Immagine' }}
+                    {{ editingScreen ? `Sostituisci: ${editingScreen.tabLabel}` : editingImageId ? 'Modifica Immagine Galleria' : 'Aggiungi una Nuova Vista' }}
                   </h3>
                   <button
                     v-if="editingImageId"
@@ -649,6 +653,11 @@ async function refreshAll() {
                     Annulla modifica
                   </button>
                 </div>
+
+                <p v-if="editingScreen" class="text-xs leading-relaxed text-slate-400">
+                  Trascina il nuovo screenshot e salva: cambia in tutte le sezioni che mostrano questa vista.
+                  Puoi anche ritoccare titolo e testi. L’ideale è la finestra dell’app a 1202 × 832.
+                </p>
 
                 <!-- Image Source Switcher -->
                 <div class="rounded-md border border-slate-800 bg-[#070A10] p-4">
@@ -866,18 +875,58 @@ async function refreshAll() {
 
               <!-- Existing Custom Images List (5 cols) -->
               <div class="flex flex-col rounded-md border border-slate-800 bg-[#070A10] lg:col-span-5">
+                <div class="border-b border-slate-800 px-4 py-3">
+                  <h4 class="font-mono text-xs text-slate-300">Viste del Sito ({{ RACK_SCREENS.length }})</h4>
+                </div>
+                <ul class="divide-y divide-slate-800/80 border-b border-slate-800">
+                  <li
+                    v-for="screen in RACK_SCREENS"
+                    :key="screen.id"
+                    :class="['flex items-center gap-3 px-3.5 py-2.5', editingImageId === screen.id ? 'bg-amber-500/10' : '']"
+                  >
+                    <img
+                      :src="replacements.get(screen.id)?.imageUrl ?? screen.image"
+                      :alt="screen.alt"
+                      loading="lazy"
+                      class="h-10 w-16 shrink-0 rounded border border-slate-800 object-cover"
+                    />
+                    <div class="min-w-0 flex-1">
+                      <p class="truncate text-xs font-semibold text-white">{{ screen.tabLabel }}</p>
+                      <p class="font-mono text-[11px]" :class="replacements.has(screen.id) ? 'text-emerald-400' : 'text-slate-500'">
+                        {{ !replacements.has(screen.id) ? 'Originale' : replacements.get(screen.id)?.published ? 'Sostituita' : 'Sostituita, nascosta' }}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      class="inline-flex items-center gap-1 rounded border border-slate-800 bg-[#0D1119] px-2 py-1 text-[11px] text-slate-300 hover:border-amber-500/50 hover:text-amber-400"
+                      @click="startReplaceScreen(screen)"
+                    >
+                      <Upload class="h-3 w-3" />
+                      <span>Sostituisci</span>
+                    </button>
+                    <button
+                      v-if="replacements.has(screen.id)"
+                      type="button"
+                      class="rounded border px-2 py-1 text-[11px]"
+                      :class="confirmDeleteImageId === screen.id ? 'border-red-600 bg-red-600 text-white' : 'border-slate-800 text-slate-400 hover:text-white'"
+                      @click="confirmDeleteImageId === screen.id ? handleDeleteImage(screen.id) : (confirmDeleteImageId = screen.id)"
+                    >
+                      {{ confirmDeleteImageId === screen.id ? 'Conferma' : 'Ripristina' }}
+                    </button>
+                  </li>
+                </ul>
+
                 <div class="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-                  <h4 class="font-mono text-xs text-slate-300">Immagini Caricate ({{ galleryImages.length }})</h4>
-                  <span class="font-mono text-[11px] text-slate-500">+ 13 built-in</span>
+                  <h4 class="font-mono text-xs text-slate-300">Viste Aggiunte ({{ extraImages.length }})</h4>
                 </div>
 
-                <div v-if="galleryImages.length === 0" class="p-6 text-center text-xs text-slate-500">
-                  Nessuna immagine aggiuntiva caricata. Le nuove immagini appariranno automaticamente
+                <div v-if="extraImages.length === 0" class="p-6 text-center text-xs text-slate-500">
+                  Nessuna vista aggiunta. Quelle nuove appaiono dopo le viste del sito,
                   in Rack Explorer e nel Lightbox.
                 </div>
 
                 <ul v-else class="divide-y divide-slate-800/80 overflow-y-auto">
-                  <li v-for="item in galleryImages" :key="item.id" class="p-3.5">
+                  <li v-for="item in extraImages" :key="item.id" class="p-3.5">
                     <div class="flex items-start gap-3">
                       <img
                         :src="item.imageUrl"
@@ -992,7 +1041,7 @@ async function refreshAll() {
                       type="text"
                       required
                       maxlength="32"
-                      placeholder="es. v2.4.0"
+                      placeholder="es. 1.0"
                       class="mt-1 w-full rounded-md border border-slate-800 bg-[#070A10] px-3 py-2 font-mono text-sm text-white placeholder:text-slate-600 focus:border-amber-500 focus:outline-none"
                     />
                   </div>
@@ -1037,7 +1086,7 @@ async function refreshAll() {
                     type="text"
                     required
                     maxlength="1000"
-                    placeholder="https://github.com/.../releases/download/v2.4.0/z16.zip"
+                    placeholder="https://github.com/.../releases/download/v1.0.0/file.zip"
                     class="mt-1 w-full rounded-md border border-slate-800 bg-[#070A10] px-3 py-2 font-mono text-xs text-white placeholder:text-slate-600 focus:border-amber-500 focus:outline-none"
                   />
                 </div>
@@ -1138,8 +1187,7 @@ async function refreshAll() {
                 </div>
 
                 <div v-if="downloads.length === 0" class="p-6 text-center text-xs text-slate-500">
-                  Nessun pacchetto nel catalogo. Aggiungi un download dal modulo a sinistra oppure usa
-                  <strong class="text-slate-300">Popola 4 Release Starter</strong> in alto.
+                  Le versioni di Z-16 arrivano da sole dalle release di GitHub. Qui puoi aggiungere altro: pack di suoni, guide.
                 </div>
 
                 <ul v-else class="divide-y divide-slate-800/80 overflow-y-auto">

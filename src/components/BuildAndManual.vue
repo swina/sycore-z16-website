@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
-import { BookOpen, Check, ChevronDown, Copy, Plug, Search, X } from 'lucide-vue-next';
+import { BookOpen, Check, ChevronDown, Copy, ExternalLink, Plug, Search, X } from 'lucide-vue-next';
+import { useReleases } from '../composables/useReleases';
+import { REPO, REPO_URL } from '../site';
 import {
   BUILD_COMMANDS,
   FACTORY_PRESETS,
@@ -62,10 +64,27 @@ const docCache = ref<Record<DocTab, string>>({ manual: '', drums: '' });
 const docLoading = ref(false);
 const docError = ref('');
 
-const docPaths: Record<DocTab, string> = {
-  manual: '/assets/aistudio/MANUAL_08eb2c2f.md',
-  drums: '/assets/aistudio/DRUM_MACHINE_SPEC_489993af.md',
+// The document of the released version, from the repository; the copy in the site if GitHub is away
+const { release } = useReleases();
+const docPaths: Record<DocTab, { repo: string; bundled: string }> = {
+  manual: { repo: 'MANUAL.md', bundled: '/docs/MANUAL.md' },
+  drums: { repo: 'docs/DRUM_MACHINE.md', bundled: '/docs/DRUM_MACHINE.md' },
 };
+const docRef = computed(() => release.value?.tag ?? 'main');
+const docPageUrl = computed(() => `${REPO_URL}/blob/${docRef.value}/${docPaths[activeDocTab.value].repo}`);
+
+async function fetchDocument(tab: DocTab): Promise<string> {
+  const { repo, bundled } = docPaths[tab];
+  for (const url of [`https://raw.githubusercontent.com/${REPO}/${docRef.value}/${repo}`, bundled]) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return await res.text();
+    } catch {
+      // try the next one
+    }
+  }
+  throw new Error('Unable to load documentation file.');
+}
 
 async function loadDocument(tab: DocTab) {
   activeDocTab.value = tab;
@@ -73,11 +92,9 @@ async function loadDocument(tab: DocTab) {
   if (docCache.value[tab]) return;
   docLoading.value = true;
   try {
-    const res = await fetch(docPaths[tab]);
-    if (!res.ok) throw new Error('Unable to load documentation file.');
-    docCache.value[tab] = await res.text();
+    docCache.value[tab] = await fetchDocument(tab);
   } catch {
-    docError.value = 'Could not load the bundled documentation file.';
+    docError.value = 'Could not load the documentation.';
   } finally {
     docLoading.value = false;
   }
@@ -113,13 +130,13 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape));
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <div class="max-w-2xl">
-          <p class="font-mono text-xs text-amber-500">Updated User Manual &amp; Drum Machine Spec</p>
+          <p class="font-mono text-xs text-amber-500">User Manual &amp; Drum Machine Guide</p>
           <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-white text-balance sm:text-4xl">
             Workflow reference for studio and stage.
           </h2>
           <p class="mt-3 text-base text-slate-400">
-            Updated documentation covering 4-point PolyBLEP oscillators, OSC B + PWM, stereo WIDTH,
-            ANALOG DRIFT, ZDF LADDER 24, the 11-track Drum Machine, 3-zone Keyboard Split, and Universal Bridge.
+            Documentation covering 4-point PolyBLEP oscillators, OSC B + PWM, stereo WIDTH,
+            ANALOG DRIFT, ZDF LADDER 24, the 11-track Drum Machine, 3-zone Keyboard Split, and the VST3 / CLAP plugin.
           </p>
         </div>
 
@@ -150,7 +167,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape));
             @click="openDocReader('drums')"
           >
             <BookOpen class="h-4 w-4" />
-            <span>Drum Spec</span>
+            <span>Drum Guide</span>
           </button>
         </div>
       </div>
@@ -211,20 +228,22 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape));
     </div>
   </section>
 
-  <!-- Build, Universal Bridge & Factory Sound Pack Section -->
+  <!-- Source code, plugin & factory sound pack -->
   <section id="build-source" class="border-b border-slate-800/80 bg-[#0A0E16] py-20 lg:py-24">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <!-- Left Column: Standalone Build & Universal Bridge (7 cols) -->
+        <!-- Left Column: build & plugin (7 cols) -->
         <div class="space-y-6 lg:col-span-7">
           <div class="rounded-lg border border-slate-800 bg-[#0B0F17] p-6 sm:p-8">
-            <p class="font-mono text-xs text-amber-500">Standalone Desktop Build</p>
+            <p class="font-mono text-xs text-amber-500">Open Source · GNU GPL v3</p>
             <h2 class="mt-2 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Compile SY.CORE Z-16 for your audio interface.
+              Build SY.CORE Z-16 yourself.
             </h2>
             <p class="mt-2.5 text-sm leading-relaxed text-slate-400">
-              Powered by Tauri v2 and a native Rust audio backend. Select your target host driver
-              below to copy the exact build command.
+              The complete source code is on
+              <a :href="REPO_URL" target="_blank" rel="noopener" class="text-amber-400 underline underline-offset-2 hover:text-amber-300">GitHub</a>:
+              study it, change it and share it under the same license. You don’t need this to use Z-16:
+              the <a href="#download" class="text-amber-400 underline underline-offset-2 hover:text-amber-300">downloads</a> are ready to install.
             </p>
 
             <!-- Target Switcher -->
@@ -273,24 +292,23 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape));
             </p>
           </div>
 
-          <!-- Universal Bridge Companion Plugin Card -->
+          <!-- Plugin card -->
           <div class="rounded-lg border border-slate-800 bg-[#0B0F17] p-6 sm:p-7">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2 font-mono text-xs text-emerald-400">
                 <Plug class="h-3.5 w-3.5" />
-                <span>Universal Bridge · VST3 / CLAP Companion</span>
+                <span>SY.CORE Z-16 · VST3 / CLAP Plugin</span>
               </div>
-              <span class="font-mono text-xs text-slate-500">Separate Download</span>
+              <span class="font-mono text-xs text-slate-500">In the Windows Installer</span>
             </div>
 
             <h3 class="mt-2 font-display text-xl font-bold tracking-tight text-white">
-              Run SY.CORE Z-16 as a VST3 or CLAP instrument inside your DAW.
+              The whole rack inside your DAW.
             </h3>
             <p class="mt-2 text-sm leading-relaxed text-slate-300">
-              Install the separate <strong class="font-semibold text-white">Universal Bridge</strong>
-              plugin into your system VST3 or CLAP folder to connect any DAW directly to Z-16’s
-              standalone Rust DSP engine—syncing DAW transport, MIDI channels 1–16, and real-time audio
-              routing cleanly into your project mixer.
+              The same engine and the same interface as the standalone app, on an instrument track: MIDI
+              channels 1–16, multi-out, host tempo and transport, macros as automatable parameters, and
+              the complete state saved in the project.
             </p>
 
             <dl class="mt-5 grid grid-cols-1 gap-4 border-t border-slate-800/80 pt-4 text-xs sm:grid-cols-3">
@@ -300,11 +318,11 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape));
               </div>
               <div>
                 <dt class="text-slate-500">Sync &amp; Control</dt>
-                <dd class="mt-1 font-mono text-slate-200">DAW Clock + 16-Ch MIDI</dd>
+                <dd class="mt-1 font-mono text-slate-200">Host Tempo + 16-Ch MIDI</dd>
               </div>
               <div>
-                <dt class="text-slate-500">Installation</dt>
-                <dd class="mt-1 font-mono text-amber-400">Separate Bridge Package</dd>
+                <dt class="text-slate-500">Available For</dt>
+                <dd class="mt-1 font-mono text-amber-400">Windows 10 / 11</dd>
               </div>
             </dl>
           </div>
@@ -358,7 +376,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape));
               class="inline-flex min-h-11 items-center rounded-md border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-800 hover:text-white whitespace-nowrap"
               @click="openDocReader('drums')"
             >
-              Drum Machine Spec
+              Drum Machine Guide
             </button>
           </div>
         </div>
@@ -380,10 +398,10 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape));
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-6 py-4">
           <div>
             <h2 id="full-manual-title" class="font-display text-base font-bold text-white">
-              {{ activeDocTab === 'manual' ? 'SY.CORE Z-16 — Updated User Manual' : 'SY.CORE Z-16 — Drum Machine Specification' }}
+              {{ activeDocTab === 'manual' ? 'SY.CORE Z-16 — User Manual' : 'SY.CORE Z-16 — Drum Machine' }}
             </h2>
             <p class="font-mono text-xs text-slate-400">
-              {{ activeDocTab === 'manual' ? '18 Sections · Z-Plane, LADDER 24, Drum Machine & Keyboard Split' : '11-Track Polymetric Sequencer · Euclidean, Chain, Fill & Repeater' }}
+              {{ activeDocTab === 'manual' ? 'Morph Filter, LADDER 24, Drum Machine & Keyboard Split' : '11-Track Polymetric Sequencer · Euclidean, Chain, Fill & Repeater' }}
             </p>
           </div>
 
@@ -411,10 +429,19 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape));
                 ]"
                 @click="loadDocument('drums')"
               >
-                Drum Machine Spec
+                Drum Machine
               </button>
             </div>
 
+            <a
+              :href="docPageUrl"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-slate-800 px-3 text-xs text-slate-300 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-amber-500"
+            >
+              <span>Formatted on GitHub</span>
+              <ExternalLink class="h-3.5 w-3.5" />
+            </a>
             <button
               type="button"
               class="flex h-10 w-10 items-center justify-center rounded-md border border-slate-800 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-amber-500"

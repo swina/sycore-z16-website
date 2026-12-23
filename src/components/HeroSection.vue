@@ -1,26 +1,32 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { ArrowRight, Maximize2 } from 'lucide-vue-next';
+import { useReleases } from '../composables/useReleases';
+import { useZ16Store } from '../composables/useZ16Store';
+import { REPO_URL } from '../site';
 
 const emit = defineEmits<{
   (e: 'inspect-image', payload: { src: string; title: string; alt: string }): void;
 }>();
 
+const { rackScreen } = useZ16Store();
+const { release } = useReleases();
+
 const heroSlide = ref<'main' | 'splash'>('main');
 const imgFailed = ref(false);
 
-const slides = {
+const slides = computed(() => ({
   main: {
-    src: '/assets/aistudio/main-z16_6e535edd.png',
+    src: rackScreen('main-panel').image,
     title: 'Main Panel — Recessed OLED & 16 Hardware Macros',
-    alt: 'SY.CORE Z-16 Main Panel showing recessed OLED display, live Z-Plane filter curve, and MIDI A to P encoders',
+    alt: 'SY.CORE Z-16 Main Panel showing recessed OLED display, live filter curve, and MIDI A to P encoders',
   },
   splash: {
-    src: '/assets/aistudio/splashscreen-z16_fc943a4f.png',
-    title: 'Hardware Boot Screen — 12-Pole Z-Plane Morph Scope',
-    alt: 'SY.CORE Z-16 2U studio rack boot screen with Z-Plane Morph Scope and 48 kHz 32-bit Rust DSP readout',
+    src: rackScreen('splashscreen').image,
+    title: 'Hardware Boot Screen — 12-Pole Morph Filter Scope',
+    alt: 'SY.CORE Z-16 2U studio rack boot screen with Morph Filter Scope and 48 kHz 32-bit Rust DSP readout',
   },
-};
+}));
 
 function selectSlide(next: 'main' | 'splash') {
   imgFailed.value = false;
@@ -46,24 +52,24 @@ function selectSlide(next: 'main' | 'splash') {
             <span class="mx-2 text-slate-600" aria-hidden="true">·</span>
             <span>Native Rust DSP</span>
             <span class="mx-2 text-slate-600" aria-hidden="true">·</span>
-            <span>Standalone + VST3 / CLAP Bridge</span>
+            <span>Standalone + VST3 / CLAP</span>
           </p>
 
           <h1
             class="mt-5 font-display font-bold tracking-tight text-white text-balance"
             style="font-size: clamp(2.25rem, 3.8vw, 3.5rem); line-height: 1.08;"
           >
-            Sixteen channels of Z-Plane morphing and native Rust DSP.
+            Sixteen channels of morphing filters and native Rust DSP.
           </h1>
 
           <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-300">
-            Inspired by the E-MU Emulator X3 and E4 Ultra racks, SY.CORE Z-16 combines a 128-voice
+            Inspired by the hardware rack samplers of the 1990s, SY.CORE Z-16 combines a 128-voice
             4-point PolyBLEP dual-oscillator synth, ZDF <span class="font-mono text-sm text-emerald-400">LADDER 24</span>
-            and Z-Plane spectral filters, an 11-track polymetric Drum Machine, 3-zone Keyboard Split,
+            and morphing spectral filters, an 11-track polymetric Drum Machine, 3-zone Keyboard Split,
             and native <span class="font-mono text-sm text-slate-200">.E4B</span> /
             <span class="font-mono text-sm text-slate-200">.SF2</span> /
-            <span class="font-mono text-sm text-slate-200">.SFZ</span> playback—standalone or bridged
-            into your DAW via the separate Universal Bridge plugin.
+            <span class="font-mono text-sm text-slate-200">.SFZ</span> playback—as a standalone app,
+            or as a VST3 / CLAP plugin inside your DAW. Free and open source.
           </p>
 
           <div class="mt-8 flex flex-wrap items-center gap-4">
@@ -71,17 +77,22 @@ function selectSlide(next: 'main' | 'splash') {
               href="#download"
               class="inline-flex min-h-11 items-center gap-2 rounded-md bg-amber-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors duration-150 hover:bg-amber-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 whitespace-nowrap shrink-0"
             >
-              <span>Get SY.CORE Z-16</span>
+              <span>{{ release ? `Download ${release.tag}` : 'Get SY.CORE Z-16' }}</span>
               <ArrowRight class="h-4 w-4 shrink-0" />
             </a>
 
             <a
-              href="#zplane-lab"
+              href="#morph-lab"
               class="inline-flex min-h-11 items-center rounded-md border border-slate-700 bg-slate-900/70 px-5 py-2.5 text-sm font-medium text-slate-200 transition-colors duration-150 hover:border-slate-600 hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 whitespace-nowrap shrink-0"
             >
-              Try Z-Plane &amp; Drums
+              Try the Filter &amp; Drums
             </a>
           </div>
+
+          <p class="mt-4 text-xs text-slate-400">
+            Free software, GNU GPL v3 ·
+            <a :href="REPO_URL" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-white">Source code on GitHub</a>
+          </p>
         </div>
 
         <!-- Right Focal Hardware Frame -->
@@ -164,7 +175,7 @@ function selectSlide(next: 'main' | 'splash') {
         </div>
 
         <div class="py-5 sm:px-6">
-          <dt class="text-xs text-slate-400">Z-Plane &amp; ZDF Ladder</dt>
+          <dt class="text-xs text-slate-400">Morph Filter &amp; ZDF Ladder</dt>
           <dd class="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-emerald-400">
             11 Models
           </dd>
@@ -180,11 +191,11 @@ function selectSlide(next: 'main' | 'splash') {
         </div>
 
         <div class="py-5 sm:pl-6">
-          <dt class="text-xs text-slate-400">Multi-Out &amp; DAW Bridge</dt>
+          <dt class="text-xs text-slate-400">Multi-Out &amp; Plugin</dt>
           <dd class="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-white">
             VST3 <span class="text-slate-600">/</span> CLAP
           </dd>
-          <p class="mt-1 text-xs text-slate-500">Universal Bridge plugin · 8 Stereo / 8 Mono outs</p>
+          <p class="mt-1 text-xs text-slate-500">Native plugin · 8 Stereo / 8 Mono outs</p>
         </div>
       </dl>
     </div>

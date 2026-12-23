@@ -4,7 +4,7 @@ import { Lock } from 'lucide-vue-next';
 import TopNav from './components/TopNav.vue';
 import HeroSection from './components/HeroSection.vue';
 import RackExplorer from './components/RackExplorer.vue';
-import ZPlaneLab from './components/ZPlaneLab.vue';
+import MorphFilterLab from './components/MorphFilterLab.vue';
 import DrumAndBridgeSection from './components/DrumAndBridgeSection.vue';
 import ArchitectureSection from './components/ArchitectureSection.vue';
 import SpecsAndReference from './components/SpecsAndReference.vue';
@@ -12,6 +12,7 @@ import BuildAndManual, { type DocTab } from './components/BuildAndManual.vue';
 import DownloadsSection from './components/DownloadsSection.vue';
 import AdminPanelModal from './components/AdminPanelModal.vue';
 import ImageLightbox from './components/ImageLightbox.vue';
+import { AUTHOR, ISSUES_URL, LICENSE_URL, REPO_URL } from './site';
 import { initZ16Store, teardownZ16Store, useZ16Store } from './composables/useZ16Store';
 
 const { isAdmin } = useZ16Store();
@@ -53,7 +54,7 @@ onUnmounted(() => {
         @inspect-image="openLightbox"
         @open-admin="openAdmin('gallery')"
       />
-      <ZPlaneLab />
+      <MorphFilterLab />
       <DrumAndBridgeSection
         @open-drum-spec="openDocument('drums')"
         @inspect-image="openLightbox"
@@ -72,20 +73,30 @@ onUnmounted(() => {
             SY.CORE <span class="text-amber-500">Z-16</span>
           </a>
           <p class="mt-1 font-mono text-xs text-slate-500">
-            16-Channel Multitimbral Z-Plane Sampler &amp; Synthesizer · Native Rust DSP · Universal Bridge (VST3 / CLAP)
+            16-Channel Multitimbral Morph Filter Sampler &amp; Synthesizer · Native Rust DSP · VST3 / CLAP
+          </p>
+          <p class="mt-3 max-w-xl text-xs leading-relaxed text-slate-400">
+            © 2026 {{ AUTHOR }}, who conceived and developed SY.CORE Z-16. Free software under the
+            <a :href="LICENSE_URL" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-white">GNU GPL v3 or later</a>.
+            The music you make with it is yours.
+          </p>
+          <p class="mt-2 max-w-xl text-xs leading-relaxed text-slate-500">
+            Not affiliated with any other manufacturer. VST and ASIO are trademarks of Steinberg Media Technologies GmbH.
           </p>
         </div>
 
         <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-6 text-xs text-slate-400">
           <a href="#rack-views" class="transition-colors hover:text-white">Rack Views</a>
-          <a href="#zplane-lab" class="transition-colors hover:text-white">Z-Plane Lab</a>
+          <a href="#morph-lab" class="transition-colors hover:text-white">Morph Lab</a>
           <a href="#drum-machine" class="transition-colors hover:text-white">Drum Machine</a>
           <a href="#step-sequencer" class="transition-colors hover:text-white">Step Sequencer</a>
           <a href="#keyboard-split" class="transition-colors hover:text-white">3-Zone Split</a>
-          <a href="#daw-bridge" class="transition-colors hover:text-white">VST3 / CLAP Bridge</a>
+          <a href="#daw-plugin" class="transition-colors hover:text-white">VST3 / CLAP</a>
           <a href="#specifications" class="transition-colors hover:text-white">Specs</a>
           <a href="#manual" class="transition-colors hover:text-white">Manual</a>
           <a href="#download" class="transition-colors hover:text-amber-400">Downloads</a>
+          <a :href="REPO_URL" target="_blank" rel="noopener" class="transition-colors hover:text-white">Source Code</a>
+          <a :href="ISSUES_URL" target="_blank" rel="noopener" class="transition-colors hover:text-white">Report a Problem</a>
           <button
             type="button"
             class="inline-flex items-center gap-1.5 font-mono text-xs text-slate-400 transition-colors hover:text-amber-400 focus-visible:outline-2 focus-visible:outline-amber-500"

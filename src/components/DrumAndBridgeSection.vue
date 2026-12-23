@@ -13,6 +13,9 @@ import {
   Maximize2,
 } from 'lucide-vue-next';
 import KeyboardSplitCard from './KeyboardSplitCard.vue';
+import { useZ16Store } from '../composables/useZ16Store';
+
+const { rackScreen } = useZ16Store();
 
 const emit = defineEmits<{
   (e: 'open-drum-spec'): void;
@@ -416,22 +419,22 @@ onUnmounted(() => {
   if (audioCtx) audioCtx.close().catch(() => {});
 });
 
-const bridgeHighlights = [
+const pluginHighlights = [
   {
-    title: 'VST3 & CLAP Native Plugin',
-    detail: 'Load Universal Bridge on any instrument track in Ableton Live, Reaper, Bitwig, Cubase, or FL Studio.',
+    title: 'The Whole Instrument, Not a Remote',
+    detail: 'The same engine and the same interface run inside the plugin: the standalone app does not need to be open.',
   },
   {
     title: 'Sample-Accurate Transport & MIDI',
     detail: 'Locks Z-16’s 16 step sequencers, LFOs, and 11-track Drum Machine directly to your DAW tempo and Start/Stop.',
   },
   {
-    title: 'Standalone Rust DSP Headroom',
-    detail: 'Keeps the 128-voice multi-core Rust engine running outside the DAW sandbox with zero audio-thread allocation.',
+    title: 'Everything Saved in the Project',
+    detail: 'Sixteen parts, mixer, buses, split, drums and macros reopen with your DAW project. Samples stay as files on your disk.',
   },
   {
-    title: 'Separate Companion Download',
-    detail: 'Installed independently alongside SY.CORE Z-16—use Z-16 standalone on stage or bridged inside your DAW.',
+    title: 'Shared Banks, Independent Instances',
+    detail: 'Load as many instances as you need. Banks, presets and templates are shared with the standalone app.',
   },
 ];
 </script>
@@ -459,7 +462,7 @@ const bridgeHighlights = [
           @click="emit('open-drum-spec')"
         >
           <BookOpen class="h-4 w-4" />
-          <span>Read Drum Machine Spec</span>
+          <span>Read the Drum Machine Guide</span>
         </button>
       </div>
 
@@ -727,7 +730,7 @@ const bridgeHighlights = [
                 class="inline-flex min-h-8 items-center gap-1.5 rounded border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-300 transition-colors hover:border-slate-700 hover:text-white focus-visible:outline-2 focus-visible:outline-amber-500 whitespace-nowrap"
                 @click="
                   emit('inspect-image', {
-                    src: '/assets/aistudio/part-sequencer-z16_5e1c606a.png',
+                    src: rackScreen('step-sequencer').image,
                     title: 'Step Sequencer (SEQ) — 16 Independent Per-Part Sequencers',
                     alt: 'SY.CORE Z-16 Step Sequencer interface showing 16-step pitch and velocity bars, Pages A to D, MIDI Clock and Density controls, and Berlin School Sequence Generator',
                   })
@@ -744,14 +747,14 @@ const bridgeHighlights = [
               aria-label="Inspect Step Sequencer screenshot fullscreen"
               @click="
                 emit('inspect-image', {
-                  src: '/assets/aistudio/part-sequencer-z16_5e1c606a.png',
+                  src: rackScreen('step-sequencer').image,
                   title: 'Step Sequencer (SEQ) — 16 Independent Per-Part Sequencers',
                   alt: 'SY.CORE Z-16 Step Sequencer interface showing 16-step pitch and velocity bars, Pages A to D, MIDI Clock and Density controls, and Berlin School Sequence Generator',
                 })
               "
             >
               <img
-                src="/assets/aistudio/part-sequencer-z16_5e1c606a.png"
+                :src="rackScreen('step-sequencer').image"
                 alt="SY.CORE Z-16 Step Sequencer showing 16-step pitch bars, velocity sliders, Page A to D selectors, MIDI Clock sync, and Berlin School Sequence Generator"
                 referrerpolicy="no-referrer"
                 loading="lazy"
@@ -814,9 +817,9 @@ const bridgeHighlights = [
       <!-- Interactive 3-Zone Keyboard Split Panel -->
       <KeyboardSplitCard />
 
-      <!-- Universal Bridge Plugin (VST3 / CLAP) DAW Integration Showcase -->
+      <!-- Native VST3 / CLAP plugin -->
       <div
-        id="daw-bridge"
+        id="daw-plugin"
         class="mt-16 overflow-hidden rounded-lg border border-slate-800 bg-[#0B0F17]"
       >
         <div class="grid grid-cols-1 lg:grid-cols-12">
@@ -824,22 +827,21 @@ const bridgeHighlights = [
           <div class="border-b border-slate-800 p-6 sm:p-8 lg:col-span-7 lg:border-b-0 lg:border-r">
             <div class="flex items-center gap-2 font-mono text-xs text-emerald-400">
               <Plug class="h-3.5 w-3.5" />
-              <span>Companion Plugin · Separate Download</span>
+              <span>Native Plugin · Included in the Windows Installer</span>
             </div>
 
             <h3 class="mt-2.5 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Use SY.CORE Z-16 inside your DAW with Universal Bridge (VST3 / CLAP).
+              Use SY.CORE Z-16 inside your DAW as a VST3 or CLAP instrument.
             </h3>
 
             <p class="mt-3 text-sm leading-relaxed text-slate-300">
-              Prefer working directly inside your DAW timeline? Download the separate
-              <strong class="font-semibold text-white">Universal Bridge</strong> plugin in VST3 or CLAP
-              format to connect your DAW straight to the standalone SY.CORE Z-16 Rust audio engine—giving
-              you tight host transport sync, MIDI routing, and audio return without giving up standalone
-              hardware stability.
+              Prefer working inside your DAW timeline? The Windows installer adds the
+              <strong class="font-semibold text-white">SY.CORE Z-16</strong> plugin in VST3 and CLAP
+              format: 16 parts on 16 MIDI channels, up to 8 stereo outputs, host tempo and transport for
+              sequencers and drums, and the 16 macros as parameters you can automate.
             </p>
 
-            <!-- Clean Signal Bridge Diagram -->
+            <!-- Signal path -->
             <div class="mt-6 grid grid-cols-1 gap-3 border-y border-slate-800/80 py-5 sm:grid-cols-3">
               <div>
                 <p class="font-mono text-[11px] text-slate-500">01. DAW Host</p>
@@ -847,14 +849,14 @@ const bridgeHighlights = [
                 <p class="mt-0.5 text-xs text-slate-400">Ableton, Reaper, Bitwig, Cubase, FL Studio</p>
               </div>
               <div>
-                <p class="font-mono text-[11px] text-amber-400">02. Universal Bridge</p>
+                <p class="font-mono text-[11px] text-amber-400">02. SY.CORE Z-16</p>
                 <p class="mt-1 font-display text-sm font-semibold text-white">VST3 / CLAP Plugin</p>
-                <p class="mt-0.5 text-xs text-slate-400">Separate lightweight bridge plugin</p>
+                <p class="mt-0.5 text-xs text-slate-400">16 parts · Morph filter · Drum Machine</p>
               </div>
               <div>
-                <p class="font-mono text-[11px] text-emerald-400">03. SY.CORE Z-16</p>
-                <p class="mt-1 font-display text-sm font-semibold text-white">128-Voice Rust Engine</p>
-                <p class="mt-0.5 text-xs text-slate-400">16 Parts · Z-Plane · Drum Machine</p>
+                <p class="font-mono text-[11px] text-emerald-400">03. DAW Mixer</p>
+                <p class="mt-1 font-display text-sm font-semibold text-white">8 Stereo Outputs</p>
+                <p class="mt-0.5 text-xs text-slate-400">Main Out 1-2 plus Out 3-4 … 15-16</p>
               </div>
             </div>
 
@@ -864,18 +866,22 @@ const bridgeHighlights = [
                 class="inline-flex min-h-11 items-center gap-2 rounded-md bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 whitespace-nowrap"
               >
                 <Download class="h-4 w-4" />
-                <span>Bridge Setup &amp; Build</span>
+                <span>Download</span>
               </a>
               <span class="font-mono text-xs text-slate-400">
-                VST3 · CLAP · Windows / macOS / Linux
+                VST3 · CLAP · Windows 10 / 11
               </span>
             </div>
+            <p class="mt-4 text-xs leading-relaxed text-slate-500">
+              On macOS and Linux Z-16 is available as a standalone app for now. For developers, the source code
+              also contains Universal Bridge, a small plugin that plays the running standalone app through the DAW.
+            </p>
           </div>
 
           <!-- Right Highlights Grid -->
           <div class="divide-y divide-slate-800/80 p-6 sm:p-8 lg:col-span-5">
             <div
-              v-for="item in bridgeHighlights"
+              v-for="item in pluginHighlights"
               :key="item.title"
               class="py-3.5 first:pt-0 last:pb-0"
             >

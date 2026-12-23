@@ -6,7 +6,7 @@ const mobileOpen = ref(false);
 
 const navLinks = [
   { href: '#rack-views', label: 'Rack Views' },
-  { href: '#zplane-lab', label: 'Z-Plane Lab' },
+  { href: '#morph-lab', label: 'Morph Lab' },
   { href: '#drum-machine', label: 'Drums & Split' },
   { href: '#specifications', label: 'Specs' },
   { href: '#manual', label: 'Manual' },
@@ -46,7 +46,7 @@ function closeMobile() {
           href="#download"
           class="hidden sm:inline-flex min-h-10 items-center justify-center rounded-md bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 transition-colors duration-150 hover:bg-amber-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 whitespace-nowrap shrink-0"
         >
-          Build &amp; Bridge
+          Download
         </a>
 
         <button
@@ -82,7 +82,7 @@ function closeMobile() {
           class="mt-2 flex min-h-11 items-center justify-center rounded-md bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-400"
           @click="closeMobile"
         >
-          Build &amp; Packs
+          Download
         </a>
       </nav>
     </div>

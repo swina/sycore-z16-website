@@ -3,11 +3,11 @@ import { computed, onUnmounted, ref, watch } from 'vue';
 import { Volume2, VolumeX, Play } from 'lucide-vue-next';
 import {
   SIGNAL_FLOW_STAGES,
-  ZPLANE_FILTER_MODELS,
-  type ZPlaneFilterModel,
+  FILTER_MODELS,
+  type FilterModel,
 } from '../data/z16Data';
 
-// Interactive Z-Plane state matching SY.CORE Z-16 parameters
+// Filter state matching SY.CORE Z-16 parameters
 const frameAId = ref<string>('ladder24');
 const frameBId = ref<string>('formant-ah');
 const poles = ref<6 | 12>(12);
@@ -22,10 +22,10 @@ const activeStage = computed(
 );
 
 const frameA = computed(
-  () => ZPLANE_FILTER_MODELS.find((m) => m.id === frameAId.value) ?? ZPLANE_FILTER_MODELS[0],
+  () => FILTER_MODELS.find((m) => m.id === frameAId.value) ?? FILTER_MODELS[0],
 );
 const frameB = computed(
-  () => ZPLANE_FILTER_MODELS.find((m) => m.id === frameBId.value) ?? ZPLANE_FILTER_MODELS[4],
+  () => FILTER_MODELS.find((m) => m.id === frameBId.value) ?? FILTER_MODELS[4],
 );
 
 // Logarithmic cutoff slider (0..1000 -> 20 Hz..20000 Hz)
@@ -50,7 +50,7 @@ const formattedCutoff = computed(() =>
 
 // Compute spectral magnitude response (dB) for a given model at frequency f
 function modelResponseDb(
-  model: ZPlaneFilterModel,
+  model: FilterModel,
   freq: number,
   fc: number,
   res: number,
@@ -203,7 +203,7 @@ function loadQuickPatch(patch: QuickPatch) {
   drivePct.value = patch.drive;
 }
 
-// Live Web Audio API Z-Plane Audition Engine
+// Live Web Audio API Filter Audition Engine
 const droneActive = ref(false);
 const activeNoteLabel = ref<string | null>(null);
 
@@ -406,18 +406,18 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section id="zplane-lab" class="border-b border-slate-800/80 bg-[#070A10] py-20 lg:py-28">
+  <section id="morph-lab" class="border-b border-slate-800/80 bg-[#070A10] py-20 lg:py-28">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <!-- Section Heading -->
       <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <div class="max-w-2xl">
-          <p class="font-mono text-xs text-amber-500">Interactive Z-Plane &amp; ZDF Ladder Lab</p>
+          <p class="font-mono text-xs text-amber-500">Interactive Morph Filter &amp; ZDF Ladder Lab</p>
           <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-white text-balance sm:text-4xl">
             Morph across eleven spectral models, including ZDF Ladder 24.
           </h2>
           <p class="mt-3 text-base text-slate-400">
             Drag directly across the filter display to sweep Cutoff and Resonance, pair the new
-            zero-delay-feedback LADDER 24 with any Z-Plane frame, and audition the live Web Audio preview below.
+            zero-delay-feedback LADDER 24 with any filter frame, and audition the live Web Audio preview below.
           </p>
         </div>
 
@@ -435,7 +435,7 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- Interactive Z-Plane Synthesizer Panel -->
+      <!-- Interactive Filter Panel -->
       <div class="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
         <!-- Left 7 Cols: Recessed OLED Filter Graph + Live Audition Rail -->
         <div class="flex flex-col justify-between rounded-lg border border-slate-800 bg-[#0B0F17] p-5 sm:p-6 lg:col-span-7">
@@ -461,14 +461,14 @@ onUnmounted(() => {
                 :viewBox="`0 0 ${svgWidth} ${svgHeight}`"
                 class="block h-56 w-full cursor-crosshair select-none touch-none sm:h-64"
                 role="img"
-                aria-label="Interactive Z-Plane filter frequency response graph. Drag horizontally for cutoff and vertically for resonance."
+                aria-label="Interactive filter frequency response graph. Drag horizontally for cutoff and vertically for resonance."
                 @pointerdown="onCanvasPointerDown"
                 @pointermove="onCanvasPointerMove"
                 @pointerup="onCanvasPointerUp"
                 @pointercancel="onCanvasPointerUp"
               >
                 <defs>
-                  <linearGradient id="zplaneMorphFill" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id="morphFill" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="#10B981" stop-opacity="0.24" />
                     <stop offset="100%" stop-color="#10B981" stop-opacity="0.01" />
                   </linearGradient>
@@ -496,8 +496,8 @@ onUnmounted(() => {
                 <path :d="frameAPath" fill="none" stroke="#F59E0B" stroke-opacity="0.32" stroke-width="1.25" />
                 <path :d="frameBPath" fill="none" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="1.25" />
 
-                <!-- Interpolated Active Z-Plane Curve -->
-                <path :d="morphFillPath" fill="url(#zplaneMorphFill)" />
+                <!-- Interpolated Active Curve -->
+                <path :d="morphFillPath" fill="url(#morphFill)" />
                 <path :d="morphPath" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linejoin="round" />
 
                 <!-- Frequency axis labels -->
@@ -582,26 +582,26 @@ onUnmounted(() => {
 
           <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label for="zplane-frame-a" class="block font-mono text-xs text-slate-400">Frame A</label>
+              <label for="morph-frame-a" class="block font-mono text-xs text-slate-400">Frame A</label>
               <select
-                id="zplane-frame-a"
+                id="morph-frame-a"
                 v-model="frameAId"
                 class="mt-1.5 min-h-10 w-full rounded-md border border-slate-700 bg-[#070A10] px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none"
               >
-                <option v-for="model in ZPLANE_FILTER_MODELS" :key="model.id" :value="model.id">
+                <option v-for="model in FILTER_MODELS" :key="model.id" :value="model.id">
                   {{ model.code }} — {{ model.name }}
                 </option>
               </select>
             </div>
 
             <div>
-              <label for="zplane-frame-b" class="block font-mono text-xs text-slate-400">Frame B</label>
+              <label for="morph-frame-b" class="block font-mono text-xs text-slate-400">Frame B</label>
               <select
-                id="zplane-frame-b"
+                id="morph-frame-b"
                 v-model="frameBId"
                 class="mt-1.5 min-h-10 w-full rounded-md border border-slate-700 bg-[#070A10] px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none"
               >
-                <option v-for="model in ZPLANE_FILTER_MODELS" :key="model.id" :value="model.id">
+                <option v-for="model in FILTER_MODELS" :key="model.id" :value="model.id">
                   {{ model.code }} — {{ model.name }}
                 </option>
               </select>
@@ -612,13 +612,13 @@ onUnmounted(() => {
           <div class="mt-6 space-y-5">
             <div>
               <div class="flex items-center justify-between text-xs">
-                <label for="zplane-morph" class="font-medium text-slate-300">Morph A ↔ B</label>
+                <label for="morph-amount" class="font-medium text-slate-300">Morph A ↔ B</label>
                 <span class="font-mono tabular-nums text-amber-400">
                   {{ morphPercent > 0 ? `+${morphPercent}%` : `${morphPercent}%` }}
                 </span>
               </div>
               <input
-                id="zplane-morph"
+                id="morph-amount"
                 v-model.number="morphPercent"
                 type="range"
                 min="-100"
@@ -630,11 +630,11 @@ onUnmounted(() => {
 
             <div>
               <div class="flex items-center justify-between text-xs">
-                <label for="zplane-cutoff" class="font-medium text-slate-300">Cutoff Frequency</label>
+                <label for="morph-cutoff" class="font-medium text-slate-300">Cutoff Frequency</label>
                 <span class="font-mono tabular-nums text-emerald-400">{{ formattedCutoff }}</span>
               </div>
               <input
-                id="zplane-cutoff"
+                id="morph-cutoff"
                 v-model.number="cutoffNorm"
                 type="range"
                 min="0"
@@ -646,11 +646,11 @@ onUnmounted(() => {
 
             <div>
               <div class="flex items-center justify-between text-xs">
-                <label for="zplane-resonance" class="font-medium text-slate-300">Resonance</label>
+                <label for="morph-resonance" class="font-medium text-slate-300">Resonance</label>
                 <span class="font-mono tabular-nums text-slate-200">{{ resonancePct }}%</span>
               </div>
               <input
-                id="zplane-resonance"
+                id="morph-resonance"
                 v-model.number="resonancePct"
                 type="range"
                 min="0"
@@ -662,11 +662,11 @@ onUnmounted(() => {
 
             <div>
               <div class="flex items-center justify-between text-xs">
-                <label for="zplane-drive" class="font-medium text-slate-300">Nonlinear ADAA Drive</label>
+                <label for="morph-drive" class="font-medium text-slate-300">Nonlinear ADAA Drive</label>
                 <span class="font-mono tabular-nums text-amber-400">{{ drivePct }}%</span>
               </div>
               <input
-                id="zplane-drive"
+                id="morph-drive"
                 v-model.number="drivePct"
                 type="range"
                 min="0"
