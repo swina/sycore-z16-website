@@ -10,16 +10,11 @@ import {
   Download,
   Repeat,
   Sliders,
-  Maximize2,
 } from 'lucide-vue-next';
 import KeyboardSplitCard from './KeyboardSplitCard.vue';
-import { useZ16Store } from '../composables/useZ16Store';
-
-const { rackScreen } = useZ16Store();
 
 const emit = defineEmits<{
   (e: 'open-drum-spec'): void;
-  (e: 'inspect-image', payload: { src: string; title: string; alt: string }): void;
 }>();
 
 interface DrumTrack {
@@ -452,7 +447,7 @@ const pluginHighlights = [
           <p class="mt-3 text-base text-slate-400">
             Sequence 8 quantized pattern banks (A–H) with per-track step lengths, accents, ratchets,
             Chain mode, Autofill, Repeater (÷2/÷3/÷4), 20 style generators, and a Bjorklund Euclidean
-            rhythm engine—driving Z-16’s synthesized Z16 Synth Kit or your own samples.
+            rhythm engine—driving the Z16 Synth Kit, ready at the first start and synthesized without recordings, or your own samples.
           </p>
         </div>
 
@@ -710,107 +705,6 @@ const pluginHighlights = [
           <p class="font-mono text-[11px] text-slate-400">
             Click step: On <span class="text-emerald-400">■</span> · Accent <span class="text-amber-400">■</span> · Ratchet <span class="text-emerald-300">×2</span> · Click length number for polymetry
           </p>
-        </div>
-      </div>
-
-      <!-- 16 Independent Per-Part Step Sequencers (SEQ) Spotlight -->
-      <div
-        id="step-sequencer"
-        class="mt-16 overflow-hidden rounded-lg border border-slate-800 bg-[#0B0F17]"
-      >
-        <div class="grid grid-cols-1 lg:grid-cols-12">
-          <!-- Left: Real Step Sequencer Hardware Screenshot -->
-          <div class="flex flex-col border-b border-slate-800 bg-[#06090F] lg:col-span-7 lg:border-b-0 lg:border-r">
-            <div class="flex items-center justify-between gap-3 border-b border-slate-800/80 bg-[#0D121C] px-5 py-3">
-              <span class="font-mono text-xs text-amber-400">
-                STEP SEQUENCER (SEQ) · CH 01–16
-              </span>
-              <button
-                type="button"
-                class="inline-flex min-h-8 items-center gap-1.5 rounded border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-300 transition-colors hover:border-slate-700 hover:text-white focus-visible:outline-2 focus-visible:outline-amber-500 whitespace-nowrap"
-                @click="
-                  emit('inspect-image', {
-                    src: rackScreen('step-sequencer').image,
-                    title: 'Step Sequencer (SEQ) — 16 Independent Per-Part Sequencers',
-                    alt: 'SY.CORE Z-16 Step Sequencer interface showing 16-step pitch and velocity bars, Pages A to D, MIDI Clock and Density controls, and Berlin School Sequence Generator',
-                  })
-                "
-              >
-                <Maximize2 class="h-3.5 w-3.5" />
-                <span>Inspect Fullscreen</span>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              class="group relative block flex-1 text-left focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-amber-500"
-              aria-label="Inspect Step Sequencer screenshot fullscreen"
-              @click="
-                emit('inspect-image', {
-                  src: rackScreen('step-sequencer').image,
-                  title: 'Step Sequencer (SEQ) — 16 Independent Per-Part Sequencers',
-                  alt: 'SY.CORE Z-16 Step Sequencer interface showing 16-step pitch and velocity bars, Pages A to D, MIDI Clock and Density controls, and Berlin School Sequence Generator',
-                })
-              "
-            >
-              <img
-                :src="rackScreen('step-sequencer').image"
-                alt="SY.CORE Z-16 Step Sequencer showing 16-step pitch bars, velocity sliders, Page A to D selectors, MIDI Clock sync, and Berlin School Sequence Generator"
-                referrerpolicy="no-referrer"
-                loading="lazy"
-                class="block aspect-[3/2] h-full w-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.01]"
-              />
-            </button>
-          </div>
-
-          <!-- Right: Section 6 Feature Breakdown -->
-          <div class="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
-            <div>
-              <p class="font-mono text-xs text-emerald-400">Manual Section 6 · Sample-Accurate Audio Thread</p>
-              <h3 class="mt-2 font-display text-2xl font-bold tracking-tight text-white">
-                16 independent per-part Step Sequencers.
-              </h3>
-              <p class="mt-2.5 text-sm leading-relaxed text-slate-300">
-                Every multitimbral part carries its own polyphonic sequencer saved directly inside the
-                preset—running sample-accurately in the Rust audio thread with up to 64 steps × 4 notes,
-                24 PPQN MIDI clock lock, and 8 per-step modulation lanes.
-              </p>
-
-              <ul class="mt-5 space-y-2.5 border-t border-slate-800/80 pt-4 text-xs leading-relaxed text-slate-300">
-                <li>
-                  <span class="mr-2 font-mono text-amber-500" aria-hidden="true">›</span>
-                  <strong class="text-white">Trigger &amp; Key Follow:</strong> MANUAL, TRANSPORT (MIDI Start/Stop), or KEY modes with STAY / FOLLOW root transposition and MIDI Learn triggers.
-                </li>
-                <li>
-                  <span class="mr-2 font-mono text-amber-500" aria-hidden="true">›</span>
-                  <strong class="text-white">24-Style Sequence Generator:</strong> Motif melodies, Euclidean/Weighted rhythms, chords/arps, 14 scales, and Berlin School / Acid Slide / Walking basslines.
-                </li>
-                <li>
-                  <span class="mr-2 font-mono text-amber-500" aria-hidden="true">›</span>
-                  <strong class="text-white">Step Parameters P1–P8:</strong> Draw 8 per-step modulation lanes targeting any Modulation Matrix destination—preserved even when switching presets.
-                </li>
-                <li>
-                  <span class="mr-2 font-mono text-amber-500" aria-hidden="true">›</span>
-                  <strong class="text-white">Live Density &amp; 500-Pattern Session:</strong> Thin active steps dynamically via CC-mapped SEQ DENSITY and recall up to 500 generated patterns with mini piano-roll browsing.
-                </li>
-              </ul>
-            </div>
-
-            <dl class="mt-6 grid grid-cols-3 gap-3 border-t border-slate-800/80 pt-4 font-mono text-xs">
-              <div>
-                <dt class="text-[11px] text-slate-500">Length</dt>
-                <dd class="mt-0.5 tabular-nums text-white">64 Steps (A–D)</dd>
-              </div>
-              <div>
-                <dt class="text-[11px] text-slate-500">Polyphony</dt>
-                <dd class="mt-0.5 tabular-nums text-amber-400">4 Notes + Tie</dd>
-              </div>
-              <div>
-                <dt class="text-[11px] text-slate-500">Automation</dt>
-                <dd class="mt-0.5 tabular-nums text-emerald-400">P1–P8 Lanes</dd>
-              </div>
-            </dl>
-          </div>
         </div>
       </div>
 

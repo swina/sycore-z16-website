@@ -5,6 +5,7 @@ import TopNav from './components/TopNav.vue';
 import HeroSection from './components/HeroSection.vue';
 import RackExplorer from './components/RackExplorer.vue';
 import MorphFilterLab from './components/MorphFilterLab.vue';
+import SequencerSection from './components/SequencerSection.vue';
 import DrumAndBridgeSection from './components/DrumAndBridgeSection.vue';
 import ArchitectureSection from './components/ArchitectureSection.vue';
 import SpecsAndReference from './components/SpecsAndReference.vue';
@@ -54,10 +55,10 @@ onUnmounted(() => {
         @inspect-image="openLightbox"
         @open-admin="openAdmin('gallery')"
       />
+      <SequencerSection @inspect-image="openLightbox" @open-manual="openDocument('manual')" />
       <MorphFilterLab />
       <DrumAndBridgeSection
         @open-drum-spec="openDocument('drums')"
-        @inspect-image="openLightbox"
       />
       <ArchitectureSection @inspect-image="openLightbox" />
       <SpecsAndReference />
@@ -87,9 +88,9 @@ onUnmounted(() => {
 
         <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-6 text-xs text-slate-400">
           <a href="#rack-views" class="transition-colors hover:text-white">Rack Views</a>
+          <a href="#step-sequencer" class="transition-colors hover:text-white">Step Sequencer</a>
           <a href="#morph-lab" class="transition-colors hover:text-white">Morph Lab</a>
           <a href="#drum-machine" class="transition-colors hover:text-white">Drum Machine</a>
-          <a href="#step-sequencer" class="transition-colors hover:text-white">Step Sequencer</a>
           <a href="#keyboard-split" class="transition-colors hover:text-white">3-Zone Split</a>
           <a href="#daw-plugin" class="transition-colors hover:text-white">VST3 / CLAP</a>
           <a href="#specifications" class="transition-colors hover:text-white">Specs</a>

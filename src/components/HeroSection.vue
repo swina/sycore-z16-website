@@ -65,7 +65,7 @@ function selectSlide(next: 'main' | 'splash') {
           <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-300">
             Inspired by the hardware rack samplers of the 1990s, SY.CORE Z-16 combines a 128-voice
             4-point PolyBLEP dual-oscillator synth, ZDF <span class="font-mono text-sm text-emerald-400">LADDER 24</span>
-            and morphing spectral filters, an 11-track polymetric Drum Machine, 3-zone Keyboard Split,
+            and morphing spectral filters, sixteen generative step sequencers, an 11-track polymetric Drum Machine, 3-zone Keyboard Split,
             and native <span class="font-mono text-sm text-slate-200">.E4B</span> /
             <span class="font-mono text-sm text-slate-200">.SF2</span> /
             <span class="font-mono text-sm text-slate-200">.SFZ</span> playback—as a standalone app,
@@ -82,10 +82,10 @@ function selectSlide(next: 'main' | 'splash') {
             </a>
 
             <a
-              href="#morph-lab"
+              href="#step-sequencer"
               class="inline-flex min-h-11 items-center rounded-md border border-slate-700 bg-slate-900/70 px-5 py-2.5 text-sm font-medium text-slate-200 transition-colors duration-150 hover:border-slate-600 hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 whitespace-nowrap shrink-0"
             >
-              Try the Filter &amp; Drums
+              Try It in the Browser
             </a>
           </div>
 

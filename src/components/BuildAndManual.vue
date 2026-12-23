@@ -336,7 +336,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape));
               Built-in Factory Presets &amp; Packs
             </h3>
             <p class="mt-2 text-sm text-slate-400">
-              Ships ready to audition with foundational patches in
+              Ready at the first start: the 49-preset Factory 2026 pack, all synthesis and no samples, foundational patches in
               <span class="font-mono text-xs text-slate-300">00_Factory_Bank</span>, the synthesized
               <span class="font-mono text-xs text-slate-300">Z16 Synth Kit</span> for the Drum Machine,
               and portable <span class="font-mono text-xs text-slate-300">.z16</span> Sound Packs.
