@@ -96,7 +96,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape));
 // ==========================================
 const editingImageId = ref<string | null>(null);
 
-// The site's own 13 screens: a replacement is the gallery image with the screen's id
+// The site's own screens: a replacement is the gallery image with the screen's id
 const replacements = computed(() => new Map(galleryImages.value.map((item) => [item.id, item])));
 const extraImages = computed(() => galleryImages.value.filter((item) => !RACK_SCREENS.some((s) => s.id === item.id)));
 const editingScreen = computed(() => RACK_SCREENS.find((s) => s.id === editingImageId.value) ?? null);

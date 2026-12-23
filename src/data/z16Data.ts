@@ -154,7 +154,7 @@ export const RACK_SCREENS: RackScreen[] = [
     title: '16 Independent Per-Part Step Sequencers (SEQ)',
     group: 'Performance',
     image: '/assets/aistudio/part-sequencer-z16_5e1c606a.png',
-    alt: 'SY.CORE Z-16 Step Sequencer screen showing 16-step pitch and velocity bars, Page A to D selectors, MIDI Clock and Density controls, and the Berlin School Sequence Generator',
+    alt: 'SY.CORE Z-16 Step Sequencer screen showing 16 steps with notes and velocities, the Sequence Generator set to Berlin School in C minor, and the P1 lane moving the filter cutoff',
     summary:
       'Every one of the 16 multitimbral parts has its own sample-accurate step sequencer saved inside the preset: up to 64 steps × 4 polyphonic notes across Pages A–D, 8 generative step parameter lanes (P1–P8), 24-style Sequence Generator, and a 500-sequence session history.',
     highlights: [
@@ -169,12 +169,32 @@ export const RACK_SCREENS: RackScreen[] = [
     ],
   },
   {
+    id: 'drum-machine',
+    tabLabel: 'Drum Machine',
+    title: '11-Track Drum Machine with Style Generator',
+    group: 'Performance',
+    image: '/assets/aistudio/drum-z16.png',
+    alt: 'SY.CORE Z-16 Drum Machine showing an Acid pattern on 11 tracks and 16 steps, pattern tabs A to H, style generator, groove, chain, autofill and fill controls',
+    summary:
+      'A complete drum section inside the rack: 11 tracks, 8 patterns that switch in time, and generators that write the groove, the fills and the dynamics. It plays any part, so the drums go through the same mixer, effects and outputs as everything else.',
+    highlights: [
+      'Write a pattern with one of 20 styles, simple or complex, or with the Euclidean generator, then Humanize it.',
+      'Chain patterns, add automatic fills every few bars, and use Repeat for live rolls.',
+      'The Z16 Synth Kit is ready at the first start; load your own sample on any track, or import a MIDI file.',
+    ],
+    keySpecs: [
+      { label: 'Grid', value: '11 Tracks × 16 Steps' },
+      { label: 'Patterns', value: '8 (A–H) + Fill' },
+      { label: 'Track Length', value: '1–16, Polymetric' },
+    ],
+  },
+  {
     id: 'keymap-zones',
     tabLabel: 'Keymap & Zones',
     title: 'Multisample Keymap & Loop Waveform Editor',
     group: 'Sampling & Mix',
     image: '/assets/aistudio/keymap-zones-z16_208c5d34.png',
-    alt: 'SY.CORE Z-16 Keymap and Zones editor displaying full C-1 to G9 chromatic keymap spans, zone key and velocity bounds, and sample loop waveform markers',
+    alt: 'SY.CORE Z-16 Keymap and Zones editor showing the drum kit zones on the C-1 to G9 keyboard, the parameters of the selected zone, and its waveform in full detail',
     summary:
       'Inspect and edit multi-zone instruments across the full C-1 to G9 keyboard range. Powered by 4-point cubic Hermite interpolation and click-free crossfade looping with native importers for .E4B, SoundFont 2, .SFZ, and .WAV folders.',
     highlights: [
@@ -214,7 +234,7 @@ export const RACK_SCREENS: RackScreen[] = [
     title: 'Bank, Category & Portable .Z16 Sound Pack Manager',
     group: 'Sampling & Mix',
     image: '/assets/aistudio/banks-presets-z16_bf4c7b9e.png',
-    alt: 'SY.CORE Z-16 Bank and Preset Manager showing active bank selection, E4B/SF2/SFZ import actions, category filters, bulk move/copy controls, and MIDI PC preset list',
+    alt: 'SY.CORE Z-16 Banks and Presets page showing the bank menu, search and filters, move and copy controls, and the preset list with category and type columns',
     summary:
       'Organize thousands of patches across MIDI Program Change banks with instant search, source filters (Synth, E4B, SF2, SFZ, WAV), Favorites, bulk category assignment, and portable .z16 Sound Packs that bundle presets and WAV samples into one shareable archive.',
     highlights: [
