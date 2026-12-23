@@ -113,7 +113,7 @@ function markBroken(id: string) {
       </div>
 
       <!-- Module Tabs Strip -->
-      <div class="mt-8 flex items-center gap-2 overflow-x-auto pb-2" role="tablist" aria-label="SY.CORE Z-16 modules">
+      <div class="mt-8 flex flex-wrap items-center gap-2" role="tablist" aria-label="SY.CORE Z-16 modules">
         <button
           v-for="screen in visibleScreens"
           :key="screen.id"
@@ -121,7 +121,7 @@ function markBroken(id: string) {
           role="tab"
           :aria-selected="activeScreen.id === screen.id"
           :class="[
-            'min-h-10 rounded-md border px-1.5 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-amber-500',
+            'min-h-10 rounded-md border px-3 py-2 font-mono text-xs transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-amber-500',
             activeScreen.id === screen.id
               ? 'border-amber-500/80 bg-amber-500/10 text-amber-400'
               : 'border-slate-800 bg-[#070A10] text-slate-400 hover:border-slate-700 hover:text-slate-200',
