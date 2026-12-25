@@ -48,7 +48,7 @@ const KINDS: Array<[RegExp, Kind]> = [
   [/macos.*\.dmg$/i, { title: 'macOS app', os: 'macOS', detail: 'Standalone app, universal: Apple Silicon and Intel.', experimental: true, main: true }],
   [/linux.*\.AppImage$/i, { title: 'Linux AppImage', os: 'Linux', detail: 'Standalone app in a single file, ALSA and JACK. Make it executable, then open it.', experimental: true, main: true }],
   [/linux.*\.deb$/i, { title: 'Linux .deb package', os: 'Linux', detail: 'Standalone app for Debian, Ubuntu and derivatives.', experimental: true, main: false }],
-  [/\.z16$/i, { title: 'Factory sound pack', os: 'All systems', detail: 'Presets to import from Banks & Presets. The Windows installer already includes it.', experimental: false, main: false }],
+  [/\.z16$/i, { title: 'Factory sound pack', os: 'All systems', detail: 'Presets to import from BANKS. The Windows installer already includes it.', experimental: false, main: false }],
 ];
 
 function readable(bytes: number): string {

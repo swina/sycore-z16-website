@@ -136,7 +136,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape));
           </h2>
           <p class="mt-3 text-base text-slate-400">
             Documentation covering 4-point PolyBLEP oscillators, OSC B + PWM, stereo WIDTH,
-            ANALOG DRIFT, ZDF LADDER 24, the 11-track Drum Machine, 3-zone Keyboard Split, and the VST3 / CLAP plugin.
+            ANALOG DRIFT, ZDF LADDER 24, the performance page, the 11-track Drum Machine, 3-zone Keyboard Split, and the VST3 / CLAP plugin.
           </p>
         </div>
 

@@ -5,6 +5,7 @@ import TopNav from './components/TopNav.vue';
 import HeroSection from './components/HeroSection.vue';
 import RackExplorer from './components/RackExplorer.vue';
 import MorphFilterLab from './components/MorphFilterLab.vue';
+import LiveSection from './components/LiveSection.vue';
 import SequencerSection from './components/SequencerSection.vue';
 import MatrixSection from './components/MatrixSection.vue';
 import DrumAndBridgeSection from './components/DrumAndBridgeSection.vue';
@@ -56,6 +57,7 @@ onUnmounted(() => {
         @inspect-image="openLightbox"
         @open-admin="openAdmin('gallery')"
       />
+      <LiveSection @open-manual="openDocument('manual')" />
       <SequencerSection @inspect-image="openLightbox" @open-manual="openDocument('manual')" />
       <MorphFilterLab />
       <MatrixSection @inspect-image="openLightbox" />
@@ -85,11 +87,13 @@ onUnmounted(() => {
           </p>
           <p class="mt-2 max-w-xl text-xs leading-relaxed text-slate-500">
             Not affiliated with any other manufacturer. VST and ASIO are trademarks of Steinberg Media Technologies GmbH.
+            Novation and Launchkey are trademarks of Focusrite Audio Engineering Ltd.
           </p>
         </div>
 
         <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-6 text-xs text-slate-400">
           <a href="#rack-views" class="transition-colors hover:text-white">Rack Views</a>
+          <a href="#live" class="transition-colors hover:text-white">Performance</a>
           <a href="#step-sequencer" class="transition-colors hover:text-white">Step Sequencer</a>
           <a href="#morph-lab" class="transition-colors hover:text-white">Morph Lab</a>
           <a href="#mod-matrix" class="transition-colors hover:text-white">Mod Matrix</a>

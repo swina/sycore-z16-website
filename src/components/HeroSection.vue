@@ -65,7 +65,7 @@ function selectSlide(next: 'main' | 'splash') {
           <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-300">
             Inspired by the hardware rack samplers of the 1990s, SY.CORE Z-16 combines a 128-voice
             4-point PolyBLEP dual-oscillator synth, ZDF <span class="font-mono text-sm text-emerald-400">LADDER 24</span>
-            and morphing spectral filters, a 24-cord modulation matrix, sixteen generative step sequencers, an 11-track polymetric Drum Machine, 3-zone Keyboard Split,
+            and morphing spectral filters, a 24-cord modulation matrix, sixteen generative step sequencers, an 11-track polymetric Drum Machine, a 16-pad performance page, 3-zone Keyboard Split,
             and native <span class="font-mono text-sm text-slate-200">.E4B</span> /
             <span class="font-mono text-sm text-slate-200">.SF2</span> /
             <span class="font-mono text-sm text-slate-200">.SFZ</span> playback—as a standalone app,

@@ -1,0 +1,130 @@
+<script setup lang="ts">
+import { BookOpen, Disc3, Keyboard, ListMusic, Mic } from 'lucide-vue-next';
+
+const emit = defineEmits<{
+  (e: 'open-manual'): void;
+}>();
+
+const cards = [
+  {
+    icon: Keyboard,
+    title: 'Novation Launchkey MK4, nothing to learn',
+    where: 'Standalone app',
+    detail:
+      'Plug it in and it is the page: pads with their colours, faders on the volumes, encoders on the selected part, names and values on the display.',
+    points: [
+      'The buttons under the faders recall the eight stages, Record starts and ends a recording.',
+      '▲ ▼ beside the pads go through your performances, with the name on the display.',
+    ],
+  },
+  {
+    icon: ListMusic,
+    title: 'Setlist with crossfade',
+    where: 'Standalone app',
+    detail:
+      'Put the tracks of a concert in a row, MP3, WAV or FLAC. Each one brings the performance to play over it, ready before the track begins.',
+    points: [
+      'A crossfade up to 30 seconds for the whole setlist, or a different one for each track.',
+      'A track can recall a stage and start the performance with it, after the seconds you choose.',
+    ],
+  },
+  {
+    icon: Mic,
+    title: 'REC: what you hear, in a WAV',
+    where: 'Standalone app',
+    detail:
+      'One button records the output in a 24-bit stereo file, called after the performance with its style, tempo and key, in the folder you choose.',
+    points: [
+      'With Play: the recording waits, and begins exactly with the performance.',
+      'With or without the tracks of the setlist.',
+    ],
+  },
+];
+
+const demos = [
+  { style: 'Berlin School', names: 'Berlin Night Train · Radio Telescope · Autumn Motorway · Crystal Observatory · Phase Garden' },
+  { style: 'Drum & Bass', names: 'Concrete Rain · Glass Elevator · Iron Swarm · Jungle Paper · Midnight Ferry' },
+  { style: 'Ambient', names: 'Still Water Hours · Cloud Harbour · Snow on Antennas · Deep Greenhouse' },
+  { style: 'EDM', names: 'Skyline Lift · Neon Parade · Afterglow Avenue' },
+  { style: 'Industrial · Electronic', names: 'Rust Cathedral · Soft Circuits' },
+];
+</script>
+
+<template>
+  <section id="live" class="border-b border-slate-800/80 bg-[#070A10] py-20 lg:py-28">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div class="max-w-2xl">
+          <p class="font-mono text-xs text-amber-500">New in 0.10 · Performance</p>
+          <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-white text-balance sm:text-4xl">
+            Play the whole rack with sixteen pads.
+          </h2>
+          <p class="mt-3 text-base text-slate-400">
+            One Play for everything. The upper pads choose a part, the lower ones bring in its sequences, its sounds or the
+            drum patterns, always in time. Works on a touch screen, with any MIDI controller, and inside the plugin too.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="inline-flex min-h-10 items-center gap-2 self-start rounded-md border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-200 transition-colors hover:border-amber-500/60 hover:text-amber-400 focus-visible:outline-2 focus-visible:outline-amber-500 whitespace-nowrap lg:self-end"
+          @click="emit('open-manual')"
+        >
+          <BookOpen class="h-4 w-4" />
+          <span>Read the Manual</span>
+        </button>
+      </div>
+
+      <dl class="mt-10 grid grid-cols-1 divide-y divide-slate-800/80 border-y border-slate-800/80 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div class="py-5 sm:pr-6">
+          <dt class="font-display text-base font-semibold text-white">Loop, or a single time</dt>
+          <dd class="mt-1.5 text-sm leading-relaxed text-slate-400">
+            A touch starts a sequence in loop from the next bar; two quick touches play it once, then what was there comes back.
+          </dd>
+        </div>
+        <div class="py-5 sm:px-6">
+          <dt class="font-display text-base font-semibold text-white">Eight stages</dt>
+          <dd class="mt-1.5 text-sm leading-relaxed text-slate-400">
+            Keep who plays what, with encoders and volumes, give it a name such as Intro or Drop, and recall it all together.
+          </dd>
+        </div>
+        <div class="py-5 sm:pl-6">
+          <dt class="font-display text-base font-semibold text-white">Drums that fill by themselves</dt>
+          <dd class="mt-1.5 text-sm leading-relaxed text-slate-400">
+            Each drum pattern has its own autofill: off, or a fill on the last bar of every two, four, eight…
+          </dd>
+        </div>
+      </dl>
+
+      <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <article v-for="card in cards" :key="card.title" class="rounded-lg border border-slate-800 bg-[#0D1119] p-6">
+          <p class="flex items-center gap-2 font-mono text-xs text-slate-400">
+            <component :is="card.icon" class="h-3.5 w-3.5 shrink-0 text-amber-500" />
+            <span>{{ card.where }}</span>
+          </p>
+          <h3 class="mt-2.5 font-display text-xl font-bold tracking-tight text-white">{{ card.title }}</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300">{{ card.detail }}</p>
+          <ul class="mt-4 space-y-2">
+            <li v-for="point in card.points" :key="point" class="text-xs leading-relaxed text-slate-400">
+              <span class="mr-2 font-mono text-emerald-400" aria-hidden="true">›</span>
+              <span>{{ point }}</span>
+            </li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="mt-6 rounded-lg border border-slate-800 bg-[#0B0F17] p-6">
+        <h3 class="flex items-center gap-2 font-display text-base font-semibold text-white">
+          <Disc3 class="h-4 w-4 shrink-0 text-amber-500" />
+          <span>Nineteen performances ready to play</span>
+        </h3>
+        <dl class="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 md:grid-cols-[max-content_1fr]">
+          <template v-for="demo in demos" :key="demo.style">
+            <dt class="font-mono text-xs text-amber-400">{{ demo.style }}</dt>
+            <dd class="text-xs leading-relaxed text-slate-300">{{ demo.names }}</dd>
+          </template>
+        </dl>
+      </div>
+    </div>
+  </section>
+</template>

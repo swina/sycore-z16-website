@@ -50,7 +50,7 @@ export interface ManualChapter {
 export const RACK_SCREENS: RackScreen[] = [
   {
     id: 'main-panel',
-    tabLabel: 'Main Panel',
+    tabLabel: 'Main',
     title: 'Main Panel & Recessed OLED Faceplate',
     group: 'Performance',
     image: '/assets/aistudio/main-z16_6e535edd.png',
@@ -110,7 +110,7 @@ export const RACK_SCREENS: RackScreen[] = [
   },
   {
     id: 'preset-fx',
-    tabLabel: 'Preset FX',
+    tabLabel: 'FX',
     title: 'Per-Preset Insert Chain, Aux Sends & Limiter',
     group: 'Sound Design',
     image: '/assets/aistudio/preset-fx-z16_6bb7a27b.png',
@@ -179,7 +179,7 @@ export const RACK_SCREENS: RackScreen[] = [
       'A complete drum section inside the rack: 11 tracks, 8 patterns that switch in time, and generators that write the groove, the fills and the dynamics. It plays any part, so the drums go through the same mixer, effects and outputs as everything else.',
     highlights: [
       'Write a pattern with one of 20 styles, simple or complex, or with the Euclidean generator, then Humanize it.',
-      'Chain patterns, add automatic fills every few bars, and use Repeat for live rolls.',
+      'Chain patterns, add automatic fills every few bars (each pattern its own on the performance page), and use Repeat for live rolls.',
       'The Z16 Synth Kit is ready at the first start; load your own sample on any track, or import a MIDI file.',
     ],
     keySpecs: [
@@ -230,7 +230,7 @@ export const RACK_SCREENS: RackScreen[] = [
   },
   {
     id: 'banks-presets',
-    tabLabel: 'Banks & Presets',
+    tabLabel: 'Banks',
     title: 'Bank, Category & Portable .Z16 Sound Pack Manager',
     group: 'Sampling & Mix',
     image: '/assets/aistudio/banks-presets-z16_bf4c7b9e.png',
@@ -250,7 +250,7 @@ export const RACK_SCREENS: RackScreen[] = [
   },
   {
     id: 'output-bus',
-    tabLabel: 'Output & Bus',
+    tabLabel: 'Output Bus',
     title: '8-Bus Multi-Out Routing & Global Master FX',
     group: 'Sampling & Mix',
     image: '/assets/aistudio/output-bus-z16_d60de069.png',
@@ -573,6 +573,16 @@ export const CORE_SPECIFICATIONS: Array<{ spec: string; value: string; notes: st
     notes: 'Up to 64 steps × 4 notes, 8 per-step parameters (P1–P8), 24 PPQN MIDI Clock lock',
   },
   {
+    spec: 'Performance',
+    value: '16 Pads · 8 Stages',
+    notes: 'General Play, sequences, sounds and drum patterns in time; MIDI Learn on every control, Launchkey MK4 without it (app)',
+  },
+  {
+    spec: 'Setlist & Recording',
+    value: 'MP3 / WAV / FLAC · 24-bit WAV',
+    notes: 'Tracks with crossfade, each with its performance; one-button recording of the output (standalone app)',
+  },
+  {
     spec: 'DAW Integration',
     value: 'Native VST3 / CLAP plugin',
     notes: 'The whole instrument inside the DAW (Windows), with its state saved in the project',
@@ -679,8 +689,32 @@ export const BUILD_COMMANDS: Array<{
 
 export const MANUAL_CHAPTERS: ManualChapter[] = [
   {
-    id: 'analog-osc-ladder',
+    id: 'performance',
     number: '01',
+    title: 'Performance: Pads, Stages & Launchkey MK4',
+    category: 'Section 13c · Performance',
+    summary: 'A page to play live: a general Play, eight pads for the parts and eight for their sequences, sounds or drum patterns.',
+    points: [
+      'Load a demo with SAVE / LOAD…, press Play, choose a part on pads 1–8 and touch pads 9–16 to bring its sequences in: once for a loop, twice quickly for a single time.',
+      'STORE and then a stage keeps the combination; a touch recalls it at the next change. Right-click gives it a name.',
+      'EDIT assigns the parts and gives each drum pattern its autofill. A Novation Launchkey MK4 follows the page by itself in the standalone app.',
+    ],
+  },
+  {
+    id: 'setlist-rec',
+    number: '02',
+    title: 'Setlist & REC',
+    category: 'Section 13d · Performance',
+    summary: 'The tracks of a concert one after the other, each with its performance, and a recording of what you hear. Standalone app only.',
+    points: [
+      'Add MP3, WAV or FLAC tracks, set the crossfade for all or for one, and choose the performance and the stage each one begins with.',
+      'PLAY AFTER starts the performance with the track, so many seconds after its beginning, to put the first beat in its place.',
+      'REC writes a 24-bit WAV; WITH PLAY makes it begin exactly with the performance, FOLDER… chooses where.',
+    ],
+  },
+  {
+    id: 'analog-osc-ladder',
+    number: '03',
     title: 'Dual-Osc Synth (OSC B, PWM, WIDTH, DRIFT) & LADDER 24',
     category: 'Voice & Filter',
     summary: '4-point PolyBLEP oscillators paired with analog drift, independent OSC B tuning, and a ZDF transistor ladder filter.',
@@ -692,7 +726,7 @@ export const MANUAL_CHAPTERS: ManualChapter[] = [
   },
   {
     id: 'drum-machine',
-    number: '02',
+    number: '04',
     title: '11-Track Drum Machine, Euclidean & Chain Mode',
     category: 'Drum Machine',
     summary: 'Sample-accurate live drum workstation with 8 pattern banks, polymetric lengths, fills, and synthesized Z16 Synth Kit.',
@@ -704,7 +738,7 @@ export const MANUAL_CHAPTERS: ManualChapter[] = [
   },
   {
     id: 'step-sequencer-guide',
-    number: '03',
+    number: '05',
     title: 'Step Sequencer (SEQ) — 16 Independent Per-Part Sequencers',
     category: 'Section 6 · Performance',
     summary: 'Sample-accurate 64-step × 4-note polyphonic sequencers with P1–P8 parameter lanes, 24-style generator, and 500-pattern session recall.',
@@ -716,7 +750,7 @@ export const MANUAL_CHAPTERS: ManualChapter[] = [
   },
   {
     id: 'daw-plugin',
-    number: '04',
+    number: '06',
     title: 'VST3 / CLAP Plugin',
     category: 'DAW Workflow',
     summary: 'Run the whole SY.CORE Z-16 inside your DAW as a VST3 or CLAP instrument.',
@@ -728,7 +762,7 @@ export const MANUAL_CHAPTERS: ManualChapter[] = [
   },
   {
     id: 'preset-gen-organ-drum',
-    number: '05',
+    number: '07',
     title: '16-Category Preset Generator (Organ & Drum/Perc)',
     category: 'Sound Design',
     summary: 'Expanded parametric synthesis covering drawbar tonewheel organs, one-shot percussion, and Analog Ladder 24 focus.',
@@ -740,7 +774,7 @@ export const MANUAL_CHAPTERS: ManualChapter[] = [
   },
   {
     id: 'layering-split',
-    number: '06',
+    number: '08',
     title: 'Multi-Part Hardware Layering & 3-Range Keyboard Split',
     category: 'Mixer & MIDI',
     summary: 'Stack parts onto a single MIDI IN channel or split one controller across three independent note zones with Latch.',
@@ -752,7 +786,7 @@ export const MANUAL_CHAPTERS: ManualChapter[] = [
   },
   {
     id: 'cord-sampling',
-    number: '07',
+    number: '09',
     title: 'Cord-to-Cord Matrix, .E4B/.SF2 Sampling & .Z16 Packs',
     category: 'Architecture',
     summary: 'Combine .E4B and SoundFont libraries, portable .z16 sound packs, and 24-slot modulation routing.',
