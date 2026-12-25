@@ -69,6 +69,46 @@ export const RACK_SCREENS: RackScreen[] = [
     ],
   },
   {
+    id: 'performance',
+    tabLabel: 'Performance',
+    title: 'Sixteen Pads, Eight Stages, One Play',
+    group: 'Performance',
+    image: '/assets/aistudio/performance-z16.png',
+    alt: 'SY.CORE Z-16 Performance page with the demo Concrete Rain: coloured pads for the parts, drum patterns on pads 9 to 16, named stages, and encoders and a volume under each part',
+    summary:
+      'Play the whole rack live, from a touch screen, a mouse or a MIDI controller. The upper pads choose a part, the lower ones bring in its sequences, sounds or drum patterns, always in time.',
+    highlights: [
+      'A touch starts a sequence in loop at the next change, two quick touches play it a single time.',
+      'Eight stages keep who plays what, with encoders and volumes, and recall it all together.',
+      'Each drum pattern has its own autofill, every so many bars.',
+    ],
+    keySpecs: [
+      { label: 'Pads', value: '8 Parts + 8 Slots' },
+      { label: 'Stages', value: '8, With Names' },
+      { label: 'Demo Performances', value: '19' },
+    ],
+  },
+  {
+    id: 'setlist',
+    tabLabel: 'Setlist',
+    title: 'Tracks With Crossfade, Each With Its Performance',
+    group: 'Performance',
+    image: '/assets/aistudio/setlist-z16.png',
+    alt: 'SY.CORE Z-16 Setlist page with two tracks, a performance chosen for each, a three second crossfade, and volume, fade in and end settings on every row',
+    summary:
+      'The tracks of a concert in a row, in the standalone app. Each one can put on the performance to play over it, recall a stage and start it with the track.',
+    highlights: [
+      'MP3, WAV and FLAC, with a volume for each track.',
+      'One crossfade for the whole setlist, up to 30 seconds, or a different one into a single track.',
+      'At the end of a track the setlist goes on, or stops with the next one ready.',
+    ],
+    keySpecs: [
+      { label: 'Formats', value: 'MP3 / WAV / FLAC' },
+      { label: 'Crossfade', value: '0–30 s' },
+      { label: 'Available In', value: 'Standalone App' },
+    ],
+  },
+  {
     id: 'voice-filter',
     tabLabel: 'Voice & Filter',
     title: 'Dual-Osc Synth, ZDF Ladder & Morph Filter',

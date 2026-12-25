@@ -1,9 +1,24 @@
 <script setup lang="ts">
-import { BookOpen, Disc3, Keyboard, ListMusic, Mic } from 'lucide-vue-next';
+import { computed } from 'vue';
+import { BookOpen, Disc3, Keyboard, ListMusic, Maximize2, Mic } from 'lucide-vue-next';
+import { useZ16Store } from '../composables/useZ16Store';
 
 const emit = defineEmits<{
   (e: 'open-manual'): void;
+  (e: 'inspect-image', payload: { src: string; title: string; alt: string }): void;
 }>();
+
+const { rackScreen } = useZ16Store();
+
+const screens = computed(() =>
+  [
+    { id: 'performance', caption: 'Performance: the parts above, the patterns of the drums below, and the stages' },
+    { id: 'setlist', caption: 'Setlist: two tracks, each with its performance' },
+  ].map(({ id, caption }) => {
+    const { image: src, title, alt } = rackScreen(id);
+    return { id, caption, src, title, alt };
+  }),
+);
 
 const cards = [
   {
@@ -96,7 +111,35 @@ const demos = [
         </div>
       </dl>
 
-      <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <figure v-for="screen in screens" :key="screen.id" class="overflow-hidden rounded-lg border border-slate-800 bg-[#0D1119]">
+          <button
+            type="button"
+            class="group relative block w-full bg-[#06090F] text-left focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-amber-500"
+            :aria-label="`Inspect ${screen.title} screenshot fullscreen`"
+            @click="emit('inspect-image', { src: screen.src, title: screen.title, alt: screen.alt })"
+          >
+            <img
+              :src="screen.src"
+              :alt="screen.alt"
+              width="1202"
+              height="832"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+              class="block h-auto w-full"
+            />
+            <span
+              class="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded bg-slate-950/85 px-2.5 py-1.5 font-mono text-[11px] text-slate-200 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+            >
+              <Maximize2 class="h-3 w-3 text-amber-400" />
+              <span>Inspect</span>
+            </span>
+          </button>
+          <figcaption class="border-t border-slate-800/90 px-4 py-3 text-xs text-slate-400">{{ screen.caption }}</figcaption>
+        </figure>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <article v-for="card in cards" :key="card.title" class="rounded-lg border border-slate-800 bg-[#0D1119] p-6">
           <p class="flex items-center gap-2 font-mono text-xs text-slate-400">
             <component :is="card.icon" class="h-3.5 w-3.5 shrink-0 text-amber-500" />
