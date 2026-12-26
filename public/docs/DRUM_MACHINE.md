@@ -12,8 +12,6 @@ The **Drum Machine** turns SY.CORE Z-16 into a workstation: a step-sequenced dru
 - **Presets**: save the whole Drum Machine and recall it (unlimited).
 - **MIDI Learn**: Play/Stop, Fill, Repeat (hold) and the 8 pattern tabs.
 
-The original feature brief is kept in [`DRUM_MACHINE_SPEC.md`](DRUM_MACHINE_SPEC.md).
-
 ---
 
 ## Opening the Panel
@@ -37,7 +35,12 @@ Each track plays **one MIDI note on one part**. By default every track plays **p
 | Open HH | 46 | Tambourine | 54 |
 | Low Tom | 45 | | |
 
-- **SYNTH KIT** (header) builds the **Z16 Synth Kit** on the drum part: 11 synthesized one-shots (kick sweep, snare, 3-burst clap, metallic hats and cymbal, toms, rim, cowbell, tambourine). They are written as WAV files in `kits/Z16 Synth Kit/` in the data folder and played as one key zone per track. A new installation and every new plugin instance have it on part 10 already; the button puts it back. No recordings are used, so there are no sample licenses to respect. You can save it as a normal preset in a bank.
+- **KITS…** (header) puts one of the kits of the Z-16 on the drum part, or on another. The window stays open: with the drums playing you can compare them.
+  - **Z16 Synth Kit** — electronic, as the classic drum machines: kick sweep, snare, 3-burst clap, metallic hats and cymbal, toms, rim, cowbell, tambourine. A new installation and every new plugin instance have it on part 10 already.
+  - **Z16 Studio Kit** — acoustic: skins, snare wires, hats, crash, side stick, cowbell, tambourine.
+  - **Z16 Percussion Kit** — Surdo, Cajon, Conga Slap, Shaker, Cabasa, Conga Low, Conga High, Triangle, Claves, Agogo, Tambourine. Each is on the track that has the same part in a rhythm (the surdo for the kick, the cajon for the snare, the shaker for the hats…), so every pattern of the library plays with it.
+  - They are synthesized, 11 one-shots each, written as WAV files in `kits/` in the data folder and played as one key zone per track. No recordings are used, so there are no sample licenses to respect. You can save them as normal presets in a bank, with your changes.
+  - **Two kits together**: put the Percussion Kit on a free part, then choose that part (**P**) on the tracks that should play it, for example the closed hat for a shaker and the toms for the congas.
 - **⤓ (load)** on a track loads a WAV / FLAC as a key zone on that track's note in its part (a zone covering only that note is replaced). If the part held a synth preset, a drum kit preset is started there.
 - Each track's **part** (P1–P16) and **note** can be changed: put the kick on a part with a Drum/Perc synth preset, layer a track with a pad, and so on. Mixer level, pan, insert FX, aux sends and output buses of the parts all apply.
 - **TRANSP** (footer, −24…+48) is added to every track's note, to match how a kit is mapped.
@@ -50,8 +53,9 @@ Each track plays **one MIDI note on one part**. By default every track plays **p
 
 | Area | Content |
 |------|---------|
-| **Header** | Title · preset name · Style · Simple/Complex · **GENERATE** · →FILL · **GROOVE** · **HUMANIZE** · **EUCLIDEAN** · REGEN · **IMPORT MIDI** · **PRESETS** · **SYNTH KIT** · COPY · CLEAR · INIT |
-| **Transport bar** | Pattern tabs A–H · ▶ PLAY / ■ STOP · STOP@END (+FILL) · **FILL** · NOW/BAR · SYNC RETRIG · CHAIN · AUTOFILL (bars, NEW) · TRANSPORT · position |
+| **Header** | Title · preset name · Style · Simple/Complex · **GENERATE** · →FILL · **GROOVE** · **HUMANIZE** · **EUCLIDEAN** · REGEN · **IMPORT MIDI** · **PRESETS** · **KITS…** · COPY · CLEAR · INIT |
+| **Patterns** | The tabs A–H, with their names |
+| **Transport bar** | ▶ PLAY / ■ STOP · STOP@END (+FILL) · **FILL** · NOW/BAR · SYNC RETRIG · CHAIN · AUTOFILL (bars, NEW) · TRANSPORT (+SEQ) · position |
 | **Chain row** | 8 chain slots (shown when CHAIN is on) |
 | **Step ruler** | Steps 1–16 in four beats of four; the playing step turns white |
 | **Track grid** | 11 rows: name, part, note, load, preview, M, S, volume, randomize velocity, step count, 16 steps |
@@ -67,7 +71,8 @@ Eight patterns share the same 11 tracks (sounds, parts, notes) and hold their ow
 |--------|--------|
 | Click a tab while **stopped** | Selects it (PLAY starts from it) |
 | Click a tab while **playing** | With **SYNC RETRIG** on, the switch waits for the next bar and the tab pulses until then. With it off, it switches at once. The tab you click is the one shown in the grid |
-| Double-click a tab | Renames the slot (up to 16 characters, shown under the letter). GENERATE names an unnamed slot with its style; a name you write stays |
+| **Right-click** a tab (or a long touch) | Opens its menu: **name** (up to 16 characters: Enter keeps it, Esc calls it off), **From the library…**, **Store in the library**, **Copy to…**, **Empty the pattern**, **MIDI Learn** and **Remove MIDI** |
+| Double-click a tab | The same menu, ready to write the name. GENERATE names an unnamed slot with its style; a name you write stays |
 | **COPY**, then click a tab | Copies the selected pattern into that slot |
 | **CLEAR** | Erases every step of the selected pattern (or of the fill, while EDIT FILL is on) and resets the track lengths to 16 |
 | **INIT** (click twice) | Clears all 8 patterns, the fill and the chain |
@@ -75,6 +80,32 @@ Eight patterns share the same 11 tracks (sounds, parts, notes) and hold their ow
 The playing pattern has a green bar under its tab.
 
 ---
+
+## Pattern Library
+
+Every pattern in one place, to use it again anywhere: **yours** (up to 500), about 150 of the **factory**, made for the demo performances, and those in your **saved performances** and drum **presets**. The bar over the grid works on what the grid shows, the selected pattern or the fill:
+
+| Control | What it does |
+|---|---|
+| **◀ ▶** | Load the pattern before / after in the library, as it is filtered and sorted in its window |
+| **STORE** | Keeps the pattern among yours, with the name of its slot |
+| **LIBRARY…** | Opens the window |
+| **VARIATION** | Makes another pattern from this one, with the same backbone: accents, first kick, backbeat and strong beats stay, some of the weak hits move, silent tracks stay silent. *A little*, *Medium* or *More*. Press it again for another variation of the same pattern |
+| **UNDO** | Back to the pattern the variation comes from |
+
+GENERATE and VARIATION keep in the library what they make (*Mine · generated*), and VARIATION the pattern it started from. When yours are 500 the oldest generated ones make room; what you stored, renamed or imported is never removed.
+
+In the window:
+
+- **Find** looks in name, category, style and performance; the menus choose where the patterns come from, the category and the style. A click on a column's title sorts by it.
+- **▶** plays a pattern in loop with the sounds of your tracks, without touching the Drum Machine; not while it is playing. `↑` `↓` go on with the next.
+- **LOAD** (or a double click) puts it on the pattern shown. It changes steps and track lengths only: sounds, volumes and swing stay yours.
+- **MAKE A VARIATION** adds one among yours, and lets you hear it at once if you are listening.
+- **NAME**, **CATEGORY** and **STYLE** can be changed on yours, the last two on many at once. The others are read only: **COPY TO MINE**.
+- **EXPORT JSON** keeps everything. **EXPORT MIDI** writes a bar for each pattern, on channel 10 with the notes of your tracks, ratchets, ties and swing included. **IMPORT…** takes both: of a MIDI file each different bar becomes a pattern (64 bars at most), and if it has a channel 10 only that is read.
+- **DELETE** — the selected ones of yours, after a second click.
+
+On the **PERFORMANCE** page, in EDIT, touch the DRUMS pad and a lower pad: **LIBRARY…** puts a pattern on it.
 
 ## Track Controls
 
@@ -137,7 +168,8 @@ Each track wraps at its own length. A track set to 12 steps cycles through steps
 | **CHAIN** | Plays the chain slots (see Chain Mode) |
 | **AUTOFILL + bars** | A fill every N bars (1–128, default 4) |
 | **NEW** | Each autofill is a newly generated fill (otherwise the fill pattern) |
-| **TRANSPORT** | Two-way sync (default on). **In:** MIDI Start / Stop (and a DAW's play / stop through the Universal Bridge) start and stop the Drum Machine. **Out:** the Drum Machine's PLAY / STOP (also STOP@END at the bar end, and a MIDI-learned PLAY) start and stop the parts' step sequencers set to the **Transport** trigger (SEQ armed). They start from step 1 on the same downbeat as the drums |
+| **TRANSPORT** | On by default. MIDI Start / Stop, a DAW's play / stop and the general PLAY of the app start and stop the Drum Machine too |
+| **+SEQ** | Shown with TRANSPORT, on by default. The other way round: the Drum Machine's PLAY / STOP (also STOP@END at the bar end, and a MIDI-learned PLAY) start and stop the parts' step sequencers set to the **Transport** trigger (SEQ armed), from step 1 on the same downbeat as the drums. Off, they play the drums alone. With **PERFORMANCE** on, drums and sequencers always go together |
 | **Position** | `pattern · bar.beat.16th`, `FILL` while a fill plays |
 
 ### Timing
@@ -254,13 +286,13 @@ Each selected track gets **its own** pattern: pulses (±2) and rotation vary, so
 
 A preset holds all 8 patterns (steps, lengths, names), the fill, the 11 tracks (name, part, note, volume, mute / solo), chain, autofill, swing, master, repeat, transpose and the transport options. Presets are files in `drum_presets/` in the data folder. The current state is also **saved automatically** (`drum_machine.json`) and restored at the next launch.
 
-The samples are not in the preset: they belong to the drum part's preset (save it in a bank, or use SYNTH KIT).
+The samples are not in the preset: they belong to the drum part's preset (save it in a bank, or use KITS…).
 
 ---
 
 ## MIDI Learn
 
-**Right-click** a learnable control: it turns amber; then play a note or move a controller (any MIDI channel). **Right-click** again while armed to cancel. On a learned control, right-click learns it again and **Alt + right-click** forgets it. The control's tooltip shows its assignment.
+**Right-click** a learnable control: it turns amber; then play a note or move a controller (any MIDI channel). **Right-click** again while armed to cancel. On a learned control, right-click learns it again and **Alt + right-click** forgets it. The control's tooltip shows its assignment. The patterns A–H have **MIDI Learn** and **Remove MIDI** in their right-click menu.
 
 | Control | MIDI action |
 |---------|-------------|

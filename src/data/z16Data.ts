@@ -196,7 +196,7 @@ export const RACK_SCREENS: RackScreen[] = [
     image: '/assets/aistudio/part-sequencer-z16_5e1c606a.png',
     alt: 'SY.CORE Z-16 Step Sequencer screen showing 16 steps with notes and velocities, the Sequence Generator set to Berlin School in C minor, and the P1 lane moving the filter cutoff',
     summary:
-      'Every one of the 16 multitimbral parts has its own sample-accurate step sequencer saved inside the preset: up to 64 steps × 4 polyphonic notes across Pages A–D, 8 generative step parameter lanes (P1–P8), 24-style Sequence Generator, and a 500-sequence session history.',
+      'Every one of the 16 multitimbral parts has its own sample-accurate step sequencer saved inside the preset: up to 64 steps × 4 polyphonic notes across Pages A–D, 8 generative step parameter lanes (P1–P8), 24-style Sequence Generator, recording from the keyboard, and a library with 450 factory sequences.',
     highlights: [
       'MANUAL, TRANSPORT, and KEY trigger modes with STAY / FOLLOW root transposition and learned MIDI note/CC triggers.',
       'Locks tightly to 24 PPQN external MIDI Clock (AUTO) with live CC-controllable SEQ DENSITY thinning and legato TIE steps.',
@@ -205,7 +205,7 @@ export const RACK_SCREENS: RackScreen[] = [
     keySpecs: [
       { label: 'Sequencers', value: '16 Independent (1 / Part)' },
       { label: 'Capacity', value: '64 Steps × 4 Notes + P1–P8' },
-      { label: 'Session Bank', value: 'Up to 500 Sequences' },
+      { label: 'Sequence Library', value: '450 Factory + 500 Yours' },
     ],
   },
   {
@@ -220,7 +220,7 @@ export const RACK_SCREENS: RackScreen[] = [
     highlights: [
       'Write a pattern with one of 20 styles, simple or complex, or with the Euclidean generator, then Humanize it.',
       'Chain patterns, add automatic fills every few bars (each pattern its own on the performance page), and use Repeat for live rolls.',
-      'The Z16 Synth Kit is ready at the first start; load your own sample on any track, or import a MIDI file.',
+      'Three synthesized kits, electronic, acoustic and percussion, your own sample on any track, and a Pattern Library with about 150 patterns, MIDI in and out, and Variation.',
     ],
     keySpecs: [
       { label: 'Grid', value: '11 Tracks × 16 Steps' },
@@ -529,7 +529,7 @@ export const SIGNAL_FLOW_STAGES: SignalFlowStage[] = [
     moduleFile: 'audio_engine.rs',
     shortSpec: 'Slot 1 → Slot 2 · Look-Ahead Limiter',
     description:
-      'Summed channel audio passes through two serial stereo insert FX slots (8 selectable DSP algorithms) followed by a per-preset Amp Gain stage (-24 to +12 dB) and a ~1.3 ms look-ahead peak limiter.',
+      'Summed channel audio passes through two serial stereo insert FX slots (9 selectable DSP algorithms) followed by a per-preset Amp Gain stage (-24 to +12 dB) and a ~1.3 ms look-ahead peak limiter.',
     details: [
       'MIDI A–P macros or LFOs can scale insert wet/dry mix from 0% up to the preset base level.',
       'Includes Chorus, 4-Stage Phaser, Flanger, Ping-Pong Delay, Overdrive, Compressor, Tilt EQ, Tremolo, and 12-Bit Crush.',
@@ -590,7 +590,7 @@ export const CORE_SPECIFICATIONS: Array<{ spec: string; value: string; notes: st
   {
     spec: 'Drum Machine',
     value: '11 Tracks × 16 Steps · 8 Banks',
-    notes: 'Polymetric lengths, Chain mode, Fill/Autofill, Repeater (÷2/÷3/÷4), 20 styles, Euclidean generator, Z16 Synth Kit',
+    notes: 'Polymetric lengths, Chain mode, Fill/Autofill, Repeater (÷2/÷3/÷4), 20 styles, Euclidean generator, Pattern Library with Variation, three synthesized kits',
   },
   {
     spec: 'Preset Generator',
@@ -610,7 +610,7 @@ export const CORE_SPECIFICATIONS: Array<{ spec: string; value: string; notes: st
   {
     spec: 'Step Sequencer',
     value: '16 Independent Sequencers',
-    notes: 'Up to 64 steps × 4 notes, 8 per-step parameters (P1–P8), 24 PPQN MIDI Clock lock',
+    notes: 'Up to 64 steps × 4 notes, 8 per-step parameters (P1–P8), recording from the keyboard, library with MIDI import and export, 24 PPQN MIDI Clock lock',
   },
   {
     spec: 'Performance',
@@ -620,7 +620,12 @@ export const CORE_SPECIFICATIONS: Array<{ spec: string; value: string; notes: st
   {
     spec: 'Setlist & Recording',
     value: 'MP3 / WAV / FLAC · 24-bit WAV',
-    notes: 'Tracks with crossfade, each with its performance; one-button recording of the output (standalone app)',
+    notes: 'Tracks with crossfade, each with its performance; one-button recording of the output, also in 32-bit float (standalone app)',
+  },
+  {
+    spec: 'Mastering',
+    value: '-14 / -11 / -8 LUFS or custom',
+    notes: 'Six-band equalizer on the spectrum, three-band compressor, true-peak limiter, A / B at the same loudness; 16 or 24 bit (standalone app)',
   },
   {
     spec: 'DAW Integration',
@@ -741,8 +746,20 @@ export const MANUAL_CHAPTERS: ManualChapter[] = [
     ],
   },
   {
-    id: 'setlist-rec',
+    id: 'master',
     number: '02',
+    title: 'Master: From a Recording to a File to Publish',
+    category: 'Section 13c · Master',
+    summary: 'Loudness, peaks, equalizer and compressor for a recording, or for any WAV, FLAC or MP3. Standalone app only.',
+    points: [
+      'Turn on For a master in FOLDER… before recording: 32-bit float, taken before the limiter, so no peak is cut.',
+      'Choose Streaming, CD or Club, MAKE THE MASTER, and compare A and B at the same loudness; SAVE MASTER writes the file beside the recording.',
+      'Drag the equalizer on the spectrum and hear it at once; LIVE shows original and master as they play.',
+    ],
+  },
+  {
+    id: 'setlist-rec',
+    number: '03',
     title: 'Setlist & REC',
     category: 'Section 13d · Performance',
     summary: 'The tracks of a concert one after the other, each with its performance, and a recording of what you hear. Standalone app only.',
@@ -754,7 +771,7 @@ export const MANUAL_CHAPTERS: ManualChapter[] = [
   },
   {
     id: 'analog-osc-ladder',
-    number: '03',
+    number: '04',
     title: 'Dual-Osc Synth (OSC B, PWM, WIDTH, DRIFT) & LADDER 24',
     category: 'Voice & Filter',
     summary: '4-point PolyBLEP oscillators paired with analog drift, independent OSC B tuning, and a ZDF transistor ladder filter.',
@@ -766,31 +783,31 @@ export const MANUAL_CHAPTERS: ManualChapter[] = [
   },
   {
     id: 'drum-machine',
-    number: '04',
+    number: '05',
     title: '11-Track Drum Machine, Euclidean & Chain Mode',
     category: 'Drum Machine',
-    summary: 'Sample-accurate live drum workstation with 8 pattern banks, polymetric lengths, fills, and synthesized Z16 Synth Kit.',
+    summary: 'Sample-accurate live drum workstation with 8 pattern banks, a Pattern Library, polymetric lengths, fills, and three synthesized kits.',
     points: [
       '11 tracks × 16 steps with per-step velocity, accent, ratchet (1–4 hits), and independent track step lengths (1–16) for polymetry.',
       'Switch quantized across 8 pattern banks (A–H), chain up to 8 slots, fire Now/Bar Fills or Autofill every N bars, and trigger Repeater (÷2 / ÷3 / ÷4).',
-      'Generate instant grooves across 20 styles (Simple / Complex) or Bjorklund Euclidean rhythms, import MIDI files, or click SYNTH KIT to build the Z16 Synth Kit on CH 10.',
+      'Generate instant grooves across 20 styles (Simple / Complex) or Bjorklund Euclidean rhythms, import MIDI files, or choose an electronic, acoustic or percussion kit from KITS…',
     ],
   },
   {
     id: 'step-sequencer-guide',
-    number: '05',
+    number: '06',
     title: 'Step Sequencer (SEQ) — 16 Independent Per-Part Sequencers',
     category: 'Section 6 · Performance',
-    summary: 'Sample-accurate 64-step × 4-note polyphonic sequencers with P1–P8 parameter lanes, 24-style generator, and 500-pattern session recall.',
+    summary: 'Sample-accurate 64-step × 4-note polyphonic sequencers with P1–P8 parameter lanes, 24-style generator, and a searchable library.',
     points: [
       'Open via SEQ ▸ on the Main Panel rail; choose MANUAL, TRANSPORT (MIDI Start/Stop), or KEY trigger plus STAY / FOLLOW root transposition and MIDI Learn triggers.',
       'Lock all sequencers to 24 PPQN external MIDI Clock (AUTO) and thin grooves live with CC-assignable SEQ DENSITY without altering the underlying pattern.',
-      'Edit up to 4 notes per step with Velocity, Gate, Probability, Accent, legato TIE steps, 8 per-step modulation parameters (P1–P8 → any matrix destination), and 500-slot Sequence Session history.',
+      'Edit up to 4 notes per step with Velocity, Gate, Probability, Accent, legato TIE steps, 8 per-step modulation parameters (P1–P8 → any matrix destination), and find them again in the Sequence Library, with MIDI files in and out.',
     ],
   },
   {
     id: 'daw-plugin',
-    number: '06',
+    number: '07',
     title: 'VST3 / CLAP Plugin',
     category: 'DAW Workflow',
     summary: 'Run the whole SY.CORE Z-16 inside your DAW as a VST3 or CLAP instrument.',
@@ -802,7 +819,7 @@ export const MANUAL_CHAPTERS: ManualChapter[] = [
   },
   {
     id: 'preset-gen-organ-drum',
-    number: '07',
+    number: '08',
     title: '16-Category Preset Generator (Organ & Drum/Perc)',
     category: 'Sound Design',
     summary: 'Expanded parametric synthesis covering drawbar tonewheel organs, one-shot percussion, and Analog Ladder 24 focus.',
@@ -814,7 +831,7 @@ export const MANUAL_CHAPTERS: ManualChapter[] = [
   },
   {
     id: 'layering-split',
-    number: '08',
+    number: '09',
     title: 'Multi-Part Hardware Layering & 3-Range Keyboard Split',
     category: 'Mixer & MIDI',
     summary: 'Stack parts onto a single MIDI IN channel or split one controller across three independent note zones with Latch.',
@@ -826,7 +843,7 @@ export const MANUAL_CHAPTERS: ManualChapter[] = [
   },
   {
     id: 'cord-sampling',
-    number: '09',
+    number: '10',
     title: 'Cord-to-Cord Matrix, .E4B/.SF2 Sampling & .Z16 Packs',
     category: 'Architecture',
     summary: 'Combine .E4B and SoundFont libraries, portable .z16 sound packs, and 24-slot modulation routing.',

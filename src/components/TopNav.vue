@@ -7,11 +7,11 @@ const mobileOpen = ref(false);
 const navLinks = [
   { href: '#rack-views', label: 'Rack Views' },
   { href: '#live', label: 'Live' },
+  { href: '#master', label: 'Master' },
   { href: '#step-sequencer', label: 'Sequencer' },
   { href: '#morph-lab', label: 'Morph Lab' },
   { href: '#mod-matrix', label: 'Mod Matrix' },
   { href: '#drum-machine', label: 'Drums' },
-  { href: '#specifications', label: 'Specs' },
   { href: '#manual', label: 'Manual' },
 ];
 

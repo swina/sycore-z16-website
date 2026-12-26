@@ -4,7 +4,7 @@ import { BookOpen, Disc3, Keyboard, ListMusic, Maximize2, Mic } from 'lucide-vue
 import { useZ16Store } from '../composables/useZ16Store';
 
 const emit = defineEmits<{
-  (e: 'open-manual'): void;
+  (e: 'open-guide', guide: 'performance' | 'launchkey'): void;
   (e: 'inspect-image', payload: { src: string; title: string; alt: string }): void;
 }>();
 
@@ -29,7 +29,7 @@ const cards = [
       'Plug it in and it is the page: pads with their colours, faders on the volumes, encoders on the selected part, names and values on the display.',
     points: [
       'The buttons under the faders recall the eight stages, Record starts and ends a recording.',
-      '▲ ▼ beside the pads go through your performances, with the name on the display.',
+      '▲ ▼ beside the encoders change the sound of the selected part while it plays; those beside the pads, the performance.',
     ],
   },
   {
@@ -51,7 +51,7 @@ const cards = [
       'One button records the output in a 24-bit stereo file, called after the performance with its style, tempo and key, in the folder you choose.',
     points: [
       'With Play: the recording waits, and begins exactly with the performance.',
-      'With or without the tracks of the setlist.',
+      'With or without the tracks of the setlist; or in 32-bit float, before the limiter, to make a master of it.',
     ],
   },
 ];
@@ -70,7 +70,7 @@ const demos = [
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <div class="max-w-2xl">
-          <p class="font-mono text-xs text-amber-500">New in 0.10 · Performance</p>
+          <p class="font-mono text-xs text-amber-500">Performance</p>
           <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-white text-balance sm:text-4xl">
             Play the whole rack with sixteen pads.
           </h2>
@@ -83,10 +83,10 @@ const demos = [
         <button
           type="button"
           class="inline-flex min-h-10 items-center gap-2 self-start rounded-md border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-200 transition-colors hover:border-amber-500/60 hover:text-amber-400 focus-visible:outline-2 focus-visible:outline-amber-500 whitespace-nowrap lg:self-end"
-          @click="emit('open-manual')"
+          @click="emit('open-guide', 'performance')"
         >
           <BookOpen class="h-4 w-4" />
-          <span>Read the Manual</span>
+          <span>Read the Performance Guide</span>
         </button>
       </div>
 
@@ -100,7 +100,7 @@ const demos = [
         <div class="py-5 sm:px-6">
           <dt class="font-display text-base font-semibold text-white">Eight stages</dt>
           <dd class="mt-1.5 text-sm leading-relaxed text-slate-400">
-            Keep who plays what, with encoders and volumes, give it a name such as Intro or Drop, and recall it all together.
+            Keep who plays what, with encoders and volumes, give it a name such as Intro or Drop, and recall it all together. Fade in, fade out, or stop at the end of the bar.
           </dd>
         </div>
         <div class="py-5 sm:pl-6">

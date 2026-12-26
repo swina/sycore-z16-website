@@ -6,6 +6,7 @@ import HeroSection from './components/HeroSection.vue';
 import RackExplorer from './components/RackExplorer.vue';
 import MorphFilterLab from './components/MorphFilterLab.vue';
 import LiveSection from './components/LiveSection.vue';
+import MasterSection from './components/MasterSection.vue';
 import SequencerSection from './components/SequencerSection.vue';
 import MatrixSection from './components/MatrixSection.vue';
 import DrumAndBridgeSection from './components/DrumAndBridgeSection.vue';
@@ -57,7 +58,8 @@ onUnmounted(() => {
         @inspect-image="openLightbox"
         @open-admin="openAdmin('gallery')"
       />
-      <LiveSection @inspect-image="openLightbox" @open-manual="openDocument('manual')" />
+      <LiveSection @inspect-image="openLightbox" @open-guide="openDocument" />
+      <MasterSection @open-guide="openDocument('master')" />
       <SequencerSection @inspect-image="openLightbox" @open-manual="openDocument('manual')" />
       <MorphFilterLab />
       <MatrixSection @inspect-image="openLightbox" />
@@ -94,6 +96,7 @@ onUnmounted(() => {
         <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-6 text-xs text-slate-400">
           <a href="#rack-views" class="transition-colors hover:text-white">Rack Views</a>
           <a href="#live" class="transition-colors hover:text-white">Performance</a>
+          <a href="#master" class="transition-colors hover:text-white">Master</a>
           <a href="#step-sequencer" class="transition-colors hover:text-white">Step Sequencer</a>
           <a href="#morph-lab" class="transition-colors hover:text-white">Morph Lab</a>
           <a href="#mod-matrix" class="transition-colors hover:text-white">Mod Matrix</a>

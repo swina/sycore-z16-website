@@ -9,7 +9,7 @@ import {
   MANUAL_CHAPTERS,
 } from '../data/z16Data';
 
-export type DocTab = 'manual' | 'drums';
+export type DocTab = 'manual' | 'performance' | 'launchkey' | 'master' | 'drums';
 
 interface Props {
   externalDocRequest?: { doc: DocTab; nonce: number } | null;
@@ -57,25 +57,29 @@ function toggleChapter(id: string) {
   openChapterId.value = openChapterId.value === id ? '' : id;
 }
 
-// Dual-Document Reader Modal (Updated User Manual + Drum Machine Spec)
+// Reader of the manual and of the guides
 const docModalOpen = ref(false);
 const activeDocTab = ref<DocTab>('manual');
-const docCache = ref<Record<DocTab, string>>({ manual: '', drums: '' });
+const docCache = ref<Record<DocTab, string>>({ manual: '', performance: '', launchkey: '', master: '', drums: '' });
 const docLoading = ref(false);
 const docError = ref('');
 
 // The document of the released version, from the repository; the copy in the site if GitHub is away
 const { release } = useReleases();
-const docPaths: Record<DocTab, { repo: string; bundled: string }> = {
-  manual: { repo: 'MANUAL.md', bundled: '/docs/MANUAL.md' },
-  drums: { repo: 'docs/DRUM_MACHINE.md', bundled: '/docs/DRUM_MACHINE.md' },
-};
+const DOCS: Array<{ id: DocTab; file: string; label: string; about: string }> = [
+  { id: 'manual', file: 'MANUAL.md', label: 'User Manual', about: 'Everything, page by page' },
+  { id: 'performance', file: 'PERFORMANCE.md', label: 'Performance', about: 'Playing live: pads, stages, presets, recording' },
+  { id: 'launchkey', file: 'LAUNCHKEY.md', label: 'Launchkey', about: 'The same with your hands on a Launchkey MK4' },
+  { id: 'master', file: 'MASTER.md', label: 'Master', about: 'From a recording to a file to publish' },
+  { id: 'drums', file: 'DRUM_MACHINE.md', label: 'Drum Machine', about: 'Patterns, library, variations, kits, fills' },
+];
+const activeDoc = computed(() => DOCS.find((d) => d.id === activeDocTab.value) ?? DOCS[0]);
 const docRef = computed(() => release.value?.tag ?? 'main');
-const docPageUrl = computed(() => `${REPO_URL}/blob/${docRef.value}/${docPaths[activeDocTab.value].repo}`);
+const docPageUrl = computed(() => `${REPO_URL}/blob/${docRef.value}/docs/manual/${activeDoc.value.file}`);
 
 async function fetchDocument(tab: DocTab): Promise<string> {
-  const { repo, bundled } = docPaths[tab];
-  for (const url of [`https://raw.githubusercontent.com/${REPO}/${docRef.value}/${repo}`, bundled]) {
+  const { file } = DOCS.find((d) => d.id === tab) ?? DOCS[0];
+  for (const url of [`https://raw.githubusercontent.com/${REPO}/${docRef.value}/docs/manual/${file}`, `/docs/${file}`]) {
     try {
       const res = await fetch(url);
       if (res.ok) return await res.text();
@@ -130,13 +134,13 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape));
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <div class="max-w-2xl">
-          <p class="font-mono text-xs text-amber-500">User Manual &amp; Drum Machine Guide</p>
+          <p class="font-mono text-xs text-amber-500">User Manual &amp; Guides</p>
           <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-white text-balance sm:text-4xl">
             Workflow reference for studio and stage.
           </h2>
           <p class="mt-3 text-base text-slate-400">
             Documentation covering 4-point PolyBLEP oscillators, OSC B + PWM, stereo WIDTH,
-            ANALOG DRIFT, ZDF LADDER 24, the performance page, the 11-track Drum Machine, 3-zone Keyboard Split, and the VST3 / CLAP plugin.
+            ANALOG DRIFT, ZDF LADDER 24, the performance page, mastering, the 11-track Drum Machine, 3-zone Keyboard Split, and the VST3 / CLAP plugin.
           </p>
         </div>
 
@@ -338,7 +342,8 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape));
             <p class="mt-2 text-sm text-slate-400">
               Ready at the first start: the 49-preset Factory 2026 pack, all synthesis and no samples, foundational patches in
               <span class="font-mono text-xs text-slate-300">00_Factory_Bank</span>, the synthesized
-              <span class="font-mono text-xs text-slate-300">Z16 Synth Kit</span> for the Drum Machine,
+              <span class="font-mono text-xs text-slate-300">Z16 Synth Kit</span> for the Drum Machine
+              (an acoustic and a percussion kit are one click away),
               and portable <span class="font-mono text-xs text-slate-300">.z16</span> Sound Packs.
             </p>
 
@@ -384,7 +389,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape));
     </div>
   </section>
 
-  <!-- Dual-Document Manual & Drum Machine Spec Modal Reader -->
+  <!-- Reader of the manual and of the guides -->
   <Teleport to="body">
     <div
       v-if="docModalOpen"
@@ -398,38 +403,28 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape));
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-6 py-4">
           <div>
             <h2 id="full-manual-title" class="font-display text-base font-bold text-white">
-              {{ activeDocTab === 'manual' ? 'SY.CORE Z-16 — User Manual' : 'SY.CORE Z-16 — Drum Machine' }}
+              SY.CORE Z-16 — {{ activeDoc.label }}
             </h2>
             <p class="font-mono text-xs text-slate-400">
-              {{ activeDocTab === 'manual' ? 'Morph Filter, LADDER 24, Drum Machine & Keyboard Split' : '11-Track Polymetric Sequencer · Euclidean, Chain, Fill & Repeater' }}
+              {{ activeDoc.about }}
             </p>
           </div>
 
           <div class="flex items-center gap-2">
-            <div class="inline-flex rounded-md border border-slate-800 bg-[#070A10] p-0.5" role="tablist">
+            <div class="flex flex-wrap rounded-md border border-slate-800 bg-[#070A10] p-0.5" role="tablist" aria-label="Documents">
               <button
+                v-for="doc in DOCS"
+                :key="doc.id"
                 type="button"
                 role="tab"
-                :aria-selected="activeDocTab === 'manual'"
+                :aria-selected="activeDocTab === doc.id"
                 :class="[
                   'min-h-8 rounded px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap',
-                  activeDocTab === 'manual' ? 'bg-slate-800 text-amber-400' : 'text-slate-400 hover:text-white',
+                  activeDocTab === doc.id ? 'bg-slate-800 text-amber-400' : 'text-slate-400 hover:text-white',
                 ]"
-                @click="loadDocument('manual')"
+                @click="loadDocument(doc.id)"
               >
-                User Manual
-              </button>
-              <button
-                type="button"
-                role="tab"
-                :aria-selected="activeDocTab === 'drums'"
-                :class="[
-                  'min-h-8 rounded px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap',
-                  activeDocTab === 'drums' ? 'bg-slate-800 text-emerald-400' : 'text-slate-400 hover:text-white',
-                ]"
-                @click="loadDocument('drums')"
-              >
-                Drum Machine
+                {{ doc.label }}
               </button>
             </div>
 

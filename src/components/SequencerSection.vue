@@ -248,7 +248,7 @@ const features = [
   {
     title: 'Nothing you generate is lost',
     detail:
-      'The session keeps up to 500 sequences. Step back and forth through them while playing, browse them as small piano rolls, export and import.',
+      'The library has 450 sequences of the factory and up to 500 of yours. Search them, listen, step through them while playing, take them in and out as MIDI files.',
   },
   {
     title: 'Sixteen at once',

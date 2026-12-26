@@ -24,7 +24,7 @@ Conceived and developed by **Antonio Nardone** · Copyright (C) 2026 · GNU GPL 
    - [Steps](#steps)
    - [Sequence Generator](#sequence-generator)
    - [Step Parameters P1–P8](#step-parameters-p1p8)
-   - [Sequence Session](#sequence-session)
+   - [Sequence Library](#sequence-library)
 7. [Voice, Synth & Morph Filter Editor](#7-voice-synth--morph-filter-editor)
    - [Internal Synthesizer & Sample Engine](#internal-synthesizer--sample-engine)
    - [Morph Filter Models](#morph-filter-models)
@@ -72,7 +72,7 @@ Conceived and developed by **Antonio Nardone** · Copyright (C) 2026 · GNU GPL 
 
 ### Audio Signal Flow
 
-<img src="docs/audio_signal_flow.drawio.png"/>  
+<img src="images/audio_signal_flow.drawio.png"/>  
 
 ```text
 [ Per-Channel Sound Source (CH 01–16) ]
@@ -154,6 +154,7 @@ The top rack strip stays visible across all pages:
 | **MAIN** | `F1` | Rack faceplate: OLED display, live filter curve, VOL strip, meters, parameter knobs + `MIDI A–P` knobs, bottom control rail |
 | **PERFORMANCE** | `F2` | General PLAY, 16 touch pads, stages, REC ([13c](#13c-performance)) |
 | **SETLIST** | `F3` | Tracks with crossfade, each with its performance, app only ([13d](#13d-setlist)) |
+| **MASTER** | `Shift+F4` | Makes a finished file of a recording, app only ([MASTER](#master)) |
 | **VOICE & FILTER** | `F4` | Oscillator / sample mode, Morph Filter (Frame A/B), 3 DADSR envelopes, 2 LFOs (KNOBS or SLIDERS) |
 | **FX** | `F5` | Per-preset Master FX 1/2 sends with `MIDI A–P` control + 2 serial insert FX slots (KNOBS or SLIDERS) |
 | **MOD MATRIX** | `F6` | 24-slot bipolar matrix with Cord-to-Cord routing and macro mapping |
@@ -167,13 +168,19 @@ The top rack strip stays visible across all pages:
 | **AUDIO** | `Shift+F2` | Audio driver, output device, sample rate, buffer size, CPU / multi-core settings |
 | **?** | `Shift+F3` | Opens this manual in the browser (also from the intro screen) |
 
-**`PageUp` / `PageDown`** load the preset before / after on the current part, from every page, as ▲ ▼ beside its name do: within the category, if one is chosen on the MAIN page. Hold the key to go through them.
+**`Q` / `W`**, or **`PageUp` / `PageDown`**, load the preset before / after on the current part, from every page, as ▲ ▼ beside its name do: within the category, if one is chosen on the MAIN page. Hold the key to go through them.
 
 **`T`** changes what starts the sequence of the current part: MANUAL → TRANSPORT → KEY, as the button beside **SEQ** on the display of the MAIN page.
+
+**`A`** arms the sequencer of the current part, or switches it off, as the **SEQ** button does: with TRIGGER **MANUAL** it plays at once, with **TRANSPORT** or **KEY** it waits. **ARM** is lit while it is on. The preset is not changed: it is loaded armed or not as it was saved, and **SAVE** keeps how it is now. With PERFORMANCE on, the parts on its pads are armed from there.
+
+**`K`** changes the **KEY** of the sequence of the current part: STAY (fixed) ↔ FOLLOW (the note played transposes it).
 
 **`S`** opens the **Step Sequencer** of the current part; once more, it goes back to the page you were on.
 
 **`B`** writes the tempo in the top bar.
+
+**`Ctrl+S`**, or **SAVE** beside the preset name in the top bar, saves the preset of the current part from every page. SAVE is lit when there are changes not saved. In the window `Enter` confirms with the name, bank and category shown, `Esc` closes it.
 
 While you write in a field, or a drop-down list has the focus, these keys do nothing.
 
@@ -193,7 +200,7 @@ The left side of the OLED shows the active part's preset number, preset name (`*
 
 - **LAYER line** — When the selected part shares its MIDI IN with other parts (see [Layers](#layers-several-parts-on-one-midi-in)), a line under the category shows the layer, e.g. `LAYER > 1-2-3  MIDI IN 1`. The part you are viewing is underlined; hover for the full list.
 
-- **SEQ line** — When the preset has its own sequence: its steps, **ARM** if it was saved armed, and a button with what starts it. A click (or the `T` key) goes on: **MANUAL** → **TRANSPORT** → **KEY** (see [Transport, Trigger & Key](#transport-trigger--key)). A sequence that plays is stopped. An armed one stays armed in TRANSPORT and KEY; in MANUAL the **SEQ** button goes off, press it to play. If the transport is already running, TRANSPORT waits for the next PLAY. SAVE keeps the choice in the preset. The parts on the pads of a PERFORMANCE that is on always follow PLAY.
+- **SEQ line** — Only while the sequencer is armed (**A**, or the **SEQ** button): the steps of the sequence, a button with what starts it, **STAY / FOLLOW** (a click, or `K`, changes it) and, if one is learned, the **MIDI trigger**: its note or CC. A click (or the `T` key) goes on: **MANUAL** → **TRANSPORT** → **KEY** (see [Transport, Trigger & Key](#transport-trigger--key)). A sequence that plays is stopped. An armed one stays armed in TRANSPORT and KEY; in MANUAL the **SEQ** button goes off, press it to play. If the transport is already running, TRANSPORT waits for the next PLAY. SAVE keeps the choice in the preset. The parts on the pads of a PERFORMANCE that is on always follow PLAY.
 - **Preset Prev (`▲`) / Next (`▼`)** — Steps through presets in the active bank and loads them onto the currently selected MIDI channel.
 - **Click Preset Title** — Opens the **Bank & Preset Manager** modal for the current channel.
 - **Favorite star (`☆` / `★`)** — Left of the preset name: a lit `★` means the part's preset is a favorite in the active bank; click to add / remove it (same favorites as the Bank & Preset Manager and its FAVORITES filter). Dimmed when the preset isn't in the active bank (e.g. just generated): SAVE it to a bank first.
@@ -295,7 +302,7 @@ Each part has its own step sequencer, saved with the preset. Open it with **SEQ 
   - **MANUAL** — PLAY, the SEQ button, or a learned MIDI trigger starts / stops it.
   - **TRANSPORT** — Follows MIDI Start / Continue / Stop (only enabled sequencers react).
   - **KEY** — Plays while a note is held on the part.
-- **MIDI LEARN** (trigger) — Arm it, then move a controller or press a key / pad: that CC or note (on any or one MIDI channel) starts / stops the sequence. `×` removes it.
+- **MIDI LEARN** (trigger) — Click what is written beside TRIGGER in the top bar (**NONE**, or the CC / note), then move a controller or press a key / pad: that CC or note (on any or one MIDI channel) starts / stops the sequence. `×` removes it.
 - **KEY** — **STAY**: fixed key. **FOLLOW**: the received note transposes the sequence from **ROOT** (GENERATE sets ROOT to the generated key). In KEY / FOLLOW the part's notes drive the sequence only while it plays (FOLLOW) or while the sequencer is enabled (TRIGGER KEY); otherwise they sound normally.
 - **LENGTH** (up to 64), **RATE** (`1/128` … `4/1`, with triplets `T` and dotted `.` values), **DIRECTION** (`FORWARD`, `REVERSE`, `PING-PONG`, `RANDOM`), **SWING**, **TRANSPOSE**.
 
@@ -306,9 +313,19 @@ Each part has its own step sequencer, saved with the preset. Open it with **SEQ 
 
 ### Steps
 
-- 16 step columns per **PAGE** (`A`–`D`): drag the note bar to change the pitch, click the note name to open the step editor, velocity bar (red = accent), **M** mutes the step.
-- `◀` / `▶` shift all steps; **DUPLICATE** copies the steps after themselves and doubles the length; **CLEAR**.
-- **STEP** editor (click its header to open / close it): up to 4 notes, **VELOCITY**, **GATE**, **PROBABILITY**, accent, **TIE … STEPS** (0 = off: the notes are held for that many steps — the covered steps don't play and show dashed — and overlap the step after them, legato), **AUDITION** (plays the step directly, without starting the sequence).
+- 16 numbered step columns per **PAGE** (`A`–`D`). A click on a step selects it and lets you hear it. Each column has a segment for every note of the range used, like a VU meter: the notes of the step are lit, those of a muted step are only outlined.
+- **EDIT** (the pencil in the top bar) — Only while it is lit can the steps be changed, here and in the STEP panel: drag the note bar to change the pitch, click the note name to select the step, drag the velocity bar (red = accent), **M** mutes the step.
+- `◀` / `▶` shift all steps; in the top bar, **DUPLICATE** (the two sheets) copies the steps after themselves and doubles the length, **CLEAR** (the bin) empties them. These work without EDIT too.
+- **STEP** panel, the **note** icon shows / hides the selected step: up to 4 notes, **VELOCITY**, **GATE**, **PROBABILITY**, accent, **TIE … STEPS** (0 = off: the notes are held for that many steps — the covered steps don't play and show dashed — and overlap the step after them, legato), **AUDITION** (plays the step directly, without starting the sequence).
+
+### Recording from the keyboard
+
+The **keyboard** icon in the top bar starts the recording, one step at a time, from step 1:
+
+1. Play a note: it is written in the step, with its velocity, and sounds on this part. Notes added while others are held make a chord, up to 4; a note played after releasing them all takes their place.
+2. Press **N** (or **NEXT STEP**): the next step. After the last comes the first. A step left without playing stays as it was.
+
+**Shift + N** goes back, **Del** empties the step, a click on a step goes there, **Esc** or the icon ends. The notes come from **MIDI CH 1**; another channel, or ANY CH, is chosen beside **FROM** and remembered. While recording, the notes of that channel don't play their usual parts. With a TRANSPOSE, what is written is such that the sequence sounds as you played.
 
 ### Sequence Generator
 
@@ -320,19 +337,26 @@ Each part has its own step sequencer, saved with the preset. Open it with **SEQ 
 
 ### Step Parameters P1–P8
 
-- Every step carries 8 parameters. Draw them in the **PARAMETER LANE** (click anywhere on its header to open / close it).
-- Click the **STEP PARAMETERS P1–P8** bar (or **SET P1–P8…**) to open its window. Per parameter: tick it to have it generated by GENERATE, **DEST** (any Modulation Matrix destination) and **DEPTH** (where it acts, saved with the sequence: it keeps working when you change preset), **SHAPE**, **BASE** and **AMOUNT** (how it is drawn over the steps), and **REGEN Pn** to regenerate that parameter alone (ticked or not; the lane switches to it). **REGENERATE TICKED** (also on the bar) regenerates every ticked one; notes never change.
-- With the window closed, the bar summarises which Ps are on and where they act. `SEQ P1`–`SEQ P8` are also available as Modulation Matrix sources.
+- Every step carries 8 parameters. In the STEP panel the **dial** icon, or choosing a parameter beside it, shows that parameter on all the steps: draw it there, with EDIT on.
+- **SET P1–P8…** opens their window. Per parameter: tick it to have it generated by GENERATE, **DEST** (any Modulation Matrix destination) and **DEPTH** (where it acts, saved with the sequence: it keeps working when you change preset), **SHAPE**, **BASE** and **AMOUNT** (how it is drawn over the steps), and **REGEN Pn** to regenerate that parameter alone (ticked or not; the lane switches to it). **REGENERATE TICKED** (in the panel: **REGENERATE ALL**) regenerates every ticked one; notes never change.
+- Under the parameter shown is written which Ps are on and where they act. `SEQ P1`–`SEQ P8` are also available as Modulation Matrix sources.
 
-### Sequence Session
+### Sequence Library
 
-Every GENERATE is kept in the session (`seq_session.json`, up to 500 sequences); **STORE CURRENT** keeps the edited sequence.
+All the sequences in one place: **yours** (`seq_session.json`, up to 500), the **450 of the factory**, made for the demo performances and always there, and those on the pads of your **saved performances**. Every GENERATE is kept among yours; **STORE** keeps the edited sequence. When yours are 500, the oldest generated ones make room; what you stored, renamed or imported is never removed.
 
-- **`◀` / `▶`** — Walk through the session: each press loads the previous / next sequence on the current part at once; the label shows its position and name (`3 / 12 · House · C Minor`).
-- **EXPORT** — Saves the whole session to a `.json` file. **IMPORT** — Adds the sequences of a session file (sequences already present are skipped).
-- **OPEN SESSION…** — Shows the stored sequences with a mini piano roll: **RELOAD** one on the current part (or double-click it), or **DELETE** it.
+- **`◀` / `▶`** — Walk through the library as it is filtered and sorted in its window: each press loads the previous / next sequence on the current part at once; the label shows its position (its name if you stay on it).
+- **LIBRARY…** — Opens the window:
+  - **Find** looks in name, category, style, key, sound and performance; more words narrow it down (`bass berlin`). The menus choose where the sequences come from (all, mine, stored, generated, factory, saved performances), the **category** and the **style**. A click on a column's title sorts by it, once more in the other direction.
+  - Click selects a row, `Ctrl` + click adds one, `Shift` + click a range, **SELECT ALL** (`Ctrl`+`A`) all those shown; `↑` `↓` move. **▶** plays a sequence with the sound of the current part, in loop, not while the part's own is playing.
+  - **LOAD ON CH** (or a double click) puts it on the current part.
+  - **NAME** and **CATEGORY** can be changed on yours; the category on many at once. The others are read only: **COPY TO MINE** makes a copy to change.
+  - **EXPORT JSON** — The selected sequences in one file, with everything they have.
+  - **EXPORT MIDI** — One sequence to a `.mid` file, more to a folder, a file each (a file already there is not replaced). One time through the sequence, at its tempo, with swing, ties, accents, transpose and direction (RANDOM goes forward). Probabilities and P1–P8 have no place in MIDI: for those use JSON.
+  - **IMPORT…** — One or more `.mid` and `.json` files. Sequences already present are skipped. From a MIDI file each track (and channel) with notes becomes a sequence: the rate and the swing are found from the notes, what is longer than 64 steps is divided in pieces of whole bars (16 at most), and a step keeps up to 4 notes, the lowest and the three highest.
+  - **DELETE** — The selected ones of yours, after a second click.
 
-Loading a sequence from the session takes its pattern (steps, length, rate, swing, direction, transpose, generator settings, root, P1–P8 routes); the part's trigger and key modes stay as they are.
+Loading a sequence from the library takes its pattern (steps, length, rate, swing, direction, transpose, generator settings, root, P1–P8 routes); the part's trigger and key modes stay as they are.
 
 ---
 
@@ -686,11 +710,12 @@ The generator favours an analog character: saw / square / sub oscillators with l
 
 The **DRUMS** page is a step-sequenced drum section: **11 tracks × 16 steps** (velocity, accent, ratchet, per-track length), **8 patterns A–H** with quantized switching, **Chain**, **Fill / Autofill**, **Stop@end**, **Repeater**, **Swing**, a **style generator** (20 styles, Simple / Complex), a **Euclidean** generator, **MIDI file import**, **presets** and **MIDI Learn**.
 
-- Each track plays a MIDI note on a part (default part 10, GM drum map), so the drums use the Z-16's parts, mixer, FX and outputs. The synthesized **Z16 Synth Kit** is on part 10 at the first start (and in every new plugin instance); **SYNTH KIT** builds it again on the drum part; **⤓** loads your own sample per track.
+- Each track plays a MIDI note on a part (default part 10, GM drum map), so the drums use the Z-16's parts, mixer, FX and outputs. The synthesized **Z16 Synth Kit** is on part 10 at the first start (and in every new plugin instance); **KITS…** has an acoustic and a percussion one too; **⤓** loads your own sample per track.
+- **Pattern Library**: yours, those of the factory, of the saved performances and presets, with search, listening, JSON and MIDI; **VARIATION** makes new ones from any of them.
 - It runs sample-accurate in the audio engine on the internal BPM or the external MIDI clock, and follows MIDI Start / Stop and the DAW transport.
 - The state is saved automatically; presets go in `drum_presets/`.
 
-Full reference: [`docs/DRUM_MACHINE.md`](docs/DRUM_MACHINE.md).
+Full reference: [Drum Machine](DRUM_MACHINE.md).
 
 ---
 
@@ -698,9 +723,15 @@ Full reference: [`docs/DRUM_MACHINE.md`](docs/DRUM_MACHINE.md).
 
 The **PERFORMANCE** page is made for playing live, also on a touch screen: a general **PLAY** and 16 pads. The upper row (**1–8**) selects a part, the lower one (**9–16**) brings it in and out with one of its sequences, always in time.
 
+Step by step, from the first PLAY to a recording: [Performance: the guide](PERFORMANCE.md).
+
 ### Controls (left)
 - **▶ / ■** starts and stops together, on the same first beat, the Drum Machine (if it has a pad and it is on) and the armed sequencers. **●** turns the performance on and off: off, the whole app works as without this page.
-- **< >** select a pad. **CHANGE** (*Next bar*, *Next beat*, *Every 2 / 4 bars*, *At once*): when what you touch while playing takes effect. **BAR** and the four dots show where you are. **EDIT** assigns the pads. **⇧** (SHIFT) generates, see below.
+- Under **< >**, how **▶ / ■** begin and end (saved with the performance):
+  - **PLAY · FADE IN**, 0–5 s: sequences and drums rise from silence.
+  - **STOP · MEASURE END**, 1–8: everything plays to the end of the current measure (**1**), or of so many measures counting the current one, then stops. **STOP · FADE OUT**, 0–5 s: sequences and drums go down to silence, then stop. One or the other; neither: at once.
+  - While it is stopping the button blinks: pressed again, it stops at once. The parts played from the keyboard are not faded. All this is for the button, a control learned for it and the Launchkey; the PLAY and STOP of a DAW, of a MIDI clock and of the setlist act at once.
+- **< >** select a pad. **CHANGE** (*Next bar*, *Next beat*, *Every 2 / 4 bars*, *At once*), under the filter: when what you touch while playing takes effect. **BAR** and the four dots show where you are. **EDIT** assigns the pads. **⇧** (SHIFT) generates, see below.
 
 ### Upper row: parts
 Touch = the part enters or leaves (and is selected). Each pad shows the part, the preset and its category.
@@ -730,7 +761,7 @@ A **stage** keeps a combination: which of the pads 1–8 are on, and with which 
 
 - **STORE**, then a stage: writes it, over what was there. STORE again calls it off. While something waits for the change, what is coming is stored.
 - **A touch** on a stage recalls it: all the parts change together, at the next change. What is already so goes on undisturbed. With the transport stopped it arms the pads for PLAY.
-- Violet = stored, bright = the pads are like that now, blinking = from the next change.
+- Violet = stored, bright = the pads are like that now, blinking = from the next change. Blinking slowly between bright and violet = the last one recalled, with a pad changed since: touch it to go back to it, or **STORE** and touch it to keep the changes.
 - Right-click (or a long touch): MIDI Learn (STORE too), **Empty the stage** and its **Name** (*Intro*, *Drop*…), up to 24 characters: Enter keeps it, Esc calls it off. Writing the stage again with STORE leaves the name.
 - A stage remembers the **places** of the sequences (pads 9–16), not the notes: if you put another sequence there, the stage plays that one.
 - It keeps the **controllers** too: the three encoders and the volume of each pad, and the preset of the played part. They change with the sequences, at the next change; touch the active stage again to put them back after moving them. The master volume is not in it.
@@ -748,7 +779,7 @@ On the part played from the keyboard (MIDI channel 1) the pads **9–16** change
 ### SHIFT: generate
 - Tap **⇧** (it stays on until tapped again), or hold it with a finger, and touch a pad **9–16**: a new sequence is written on it, with the sequencer's GENERATE; on **DRUMS**, a new pattern, with the Drum Machine's GENERATE. **Shift + click** on a pad does the same.
 - Meanwhile the bar at the bottom has the settings: **STYLE**, **KEY** and scale, **NOTES** (how many) and **STEPS** for a part; **STYLE** and SIMPLE / COMPLEX for the drums. **UNDO** brings back what the last GENERATE replaced.
-- On a pad that is playing in loop, the new sequence takes over at the next change; a drum pattern at once. On the others it is only written: touch the pad, without SHIFT, to play it. Generated sequences are kept in the Sequence Session too.
+- On a pad that is playing in loop, the new sequence takes over at the next change; a drum pattern at once. On the others it is only written: touch the pad, without SHIFT, to play it. Generated sequences are kept in the Sequence Library too.
 - **SHIFT + pad 1–8** only selects, also a part without sequences. With MIDI Learn, SHIFT is on while its note or button is held.
 
 ### Encoders and faders (under the pads, not in EDIT)
@@ -761,14 +792,16 @@ On the part played from the keyboard (MIDI channel 1) the pads **9–16** change
 
 ### EDIT
 - Touch an upper pad to assign it a part, or to select it; below appears the display of the MAIN PANEL for that part. **CHANGE PART**, **FREE THE PAD**.
-- On **DRUMS**, touch a lower pad to see its pattern below: a click on a step switches it, **OPEN IN DRUMS** goes to the full page. Which pattern plays doesn't change.
+- On **DRUMS**, touch a lower pad to see its pattern below: a click on a step switches it, **OPEN IN DRUMS** goes to the full page. Which pattern plays doesn't change. **LIBRARY…** puts there a pattern of the [Pattern Library](DRUM_MACHINE.md#pattern-library).
 - **AUTOFILL** of the pattern, beside its name: a fill by itself on the last bar of every 1–32, counted from when the pattern comes in; *Off*; or *As in DRUMS*, the AUTOFILL of that page. Each of the pads 9–16 has its own, saved with the performance, and shows it (*FILL 4*). The fill is a new one each time, or the fill pattern, as **NEW** on the DRUMS page says.
-- On a part, touch a lower pad to give it a sequence: its own as it is now, or one of the **Sequence Session** or of the pads of any **saved performance** (the demo too), from a list with names, a small drawing of the notes, steps, rate and date (a click shows it larger, a double click chooses it). **▶** lets you hear it with the sound of the part, in loop at the current tempo, until you stop it, choose another or close the list; not while the part's own sequence is playing. The menu beside *Find by name* shows only the Session or only one performance; under the name are the performance and the sound the sequence was made for. The sequence is copied: changing or deleting that performance doesn't touch it. The part's own sequence is put on pad 9 when the part is assigned.
+- On a part, touch a lower pad to give it a sequence: its own as it is now, or one of the **Sequence Library**: yours, those of the factory and those on the pads of any **saved performance**, from a list with names, a small drawing of the notes, steps, rate and date (a click shows it larger, a double click chooses it). **▶** lets you hear it with the sound of the part, in loop at the current tempo, until you stop it, choose another or close the list; not while the part's own sequence is playing. The menus beside *Find by name* show only one category, or only yours, the factory's or those of one performance; under the name are the performance and the sound the sequence was made for. The sequence is copied: changing or deleting that performance doesn't touch it. The part's own sequence is put on pad 9 when the part is assigned.
 
 ### MIDI Learn
 Right-click (or a long touch) on a pad, a button, an encoder or a fader opens a menu: **MIDI Learn**, then play a note or move a controller (encoders and faders: a controller only, and they follow its value); **Remove MIDI**. *MIDI* on a pad says that it has a control. Two quick notes are two touches.
 
 ### Launchkey MK4
+With a drawing of the controls: [Performance with a Launchkey MK4](LAUNCHKEY.md).
+
 In the app (not in the plugin) the 16 pads of a Novation Launchkey MK4 are those of this page while **PERFORMANCE** is on (●), without any MIDI Learn: the upper row for the parts, the lower one for the sequences of the selected part, or the drum patterns. Same gestures: two quick touches of a lower pad play it a single time.
 
 - **Upper row**: blue = off, yellow = ready, green = on. The selected part is red, dark if it is off.
@@ -776,8 +809,9 @@ In the app (not in the plugin) the 16 pads of a Novation Launchkey MK4 are those
 - A pad that waits for the change blinks. A free pad is unlit.
 - **Play** starts and stops the general transport, **Stop** stops it, **Track ◂ ▸** select the pad before or after.
 - **Record** is the **REC** of the page: once to begin, once more to end, with **WITH PLAY** as it is set there. Bright = recording, blinking = waits for PLAY.
+- **▲ ▼** beside the encoders: the preset before or after, on the selected part, also while it plays: its sequences stay. Within the category, if one is chosen on the MAIN page. The display shows its name.
 - **▲ ▼** beside the pads: the performance before or after, in the order of the list (demos included). The display shows its name while you go through them, and it is loaded when you stop for a moment. Only with the transport stopped: while it plays they do nothing. What you have not saved is lost, without a second question.
-- **Buttons under the faders**: stages 1–8, and the ninth is STORE (it blinks red until you choose the stage). Dark violet = stored, bright = the pads are like that.
+- **Buttons under the faders**: stages 1–8, and the ninth is STORE (it blinks red until you choose the stage). Dark violet = stored, bright = the pads are like that, slowly blinking between the two = the last one recalled, changed since.
 - **Faders** (49 and 61): volumes of pads 1–8, the ninth is the master. A fader moves the volume only after reaching it, so the sound never jumps.
 - **Encoders**, no MIDI Learn: in *Plugin* mode they are the selected part, first its three encoders of the page, then the most useful of cutoff, resonance, reverb, delay, release, attack, drive, morph and pan. In *Mixer* they are the pan of pads 1–8, in *Sends* their reverb. Change part and they are already where the sound is. In the *Custom* modes they send their CCs as always.
 - **Display**: the performance, the selected part and its sequence or pattern; while an encoder or a fader moves, its name and value.
@@ -802,7 +836,24 @@ Only in the app. **● REC** records what you hear in a WAV file (24 bit, stereo
 - **FOLDER…** shows where the files go, opens the folder and lets you choose another. At the beginning it is **SY.CORE Z-16** in your music folder.
 - With several outputs, all of them are in the file together, after faders and master.
 - The recording ends by itself if the sample rate of the device changes, or a DAW takes the audio through the Universal Bridge; the file is saved. While the bridge is in use, record in the DAW.
-- Over 4 hours (at 48 kHz) it goes on in a second file.
+- **For a master**, in *FOLDER…*: the file is 32 bit float and has the sound as it is before the limiter of the outputs, so no peak is cut however loud you play. It may go over 0 dB: it is made for **MASTER…** or for a DAW, not to be listened to as it is. Off, REC writes what you hear.
+- Over 4 hours (at 48 kHz; 3 for a master) it goes on in a second file.
+
+### MASTER
+Step by step, with recipes: [Master: the guide](MASTER.md).
+
+Only in the app. Makes a finished file of a recording. **MASTER** in the top bar, or **MASTER…** on the PERFORMANCE page, opens it on the last one, and **CLOSE** goes back; with **CHOOSE…** you take any WAV, FLAC or MP3. **MAKE THE MASTER** makes it, to be measured and listened to; **SAVE MASTER** writes the file, beside the recording and with what it is **FOR** in its name (*Neon Parade - Master CD.wav*). Until then it is only temporary: choosing another file, making another master or closing the app throws it away. The original is not touched, and no file is written over.
+
+- **LOUDNESS** is the one of the whole piece (LUFS, EBU R 128), **TRUE PEAK** the highest point of the wave, also between the samples, **RANGE** the distance between quiet and loud parts. You see them before and after.
+- **FOR** sets everything: **Streaming** (-14 LUFS), **Club** (-8), **CD** (-11, 16 bit, 44.1 kHz), all with the peaks under -1 dBTP. Change any value and it becomes *Custom*.
+- The line below says how much the limiter will have to do, and afterwards how much it did. Up to about 6 dB is normal; more is heard, and a lower loudness is the better choice: a piece with strong peaks may not be made for -8.
+- **▶** plays it through the output of the app, and **A · ORIGINAL** / **B · MASTER** changes which one you hear without losing the point. **SAME LOUDNESS** (on) lowers the louder one: otherwise it would always seem the better. It is not taken by REC; stop the performance, or you hear that too.
+- **SPECTRUM**: how much there is of each frequency, original and master one over the other at the same loudness, and under them the difference. Where that line is flat at 0 only the level has changed. Point at it to read the values; *Table* has them by octaves. With **LIVE** on, while it plays you see the spectrum of the moment, original and master together, also the one you don't hear; those of the whole piece stay behind, faint.
+- **EQUALIZER**: six bands, the blue line under the spectrum. Drag a point (frequency and gain), turn the wheel on it (**Q**, how narrow), double click to put it back to 0; or write the numbers. **AUTO** proposes a light correction towards the balance of most finished music: at most 3 dB, a place to begin and not a judgement. Each recording begins flat.
+- **COMPRESSOR**: brings loud and quiet moments of **LOW** (under 120 Hz), **MID** and **HIGH** (over 2.5 kHz) nearer to each other, each on its own. It makes the sound denser and steadier; it is not the way to more loudness.
+- While you move them **B** is **PREVIEW**: the sound with equalizer and compressor, not with the limiter. After **MAKE THE MASTER** it is the file; change something and it is the preview again.
+- **LIMITER**: **Clean** for most music; **Loud** (the one of *Club*) lowers only the peaks and not what is round them, so a high loudness costs less, but a strong bass is a little distorted.
+- You can go on playing in the meantime; **STOP** leaves no file.
 
 ### SAVE / LOAD…
 The list has the **category**, the **tempo**, the **key** and scale and a **description** of each performance, with *Find* and a menu for the category. You write them when you save (the tempo is the current one), and they are all optional.
@@ -982,7 +1033,7 @@ SY.CORE Z-16 stores user banks, individual presets, Multi-Setups, and custom cat
 ├── favorites.json                      # Favorite presets (star in the Bank & Preset Manager)
 ├── last_bank.json                      # Last active bank, restored at startup
 ├── last_session.x3multi.json           # The 16 parts, saved every 5 s when changed and on exit
-├── seq_session.json                    # Sequence session (generated / stored sequences)
+├── seq_session.json                    # Your sequences (generated, stored, imported)
 ├── device_config.json                  # MIDI inputs, audio device, SEQ CLOCK / DENSITY settings
 └── audio_config.json                   # Audio CPU / threading settings
 ```

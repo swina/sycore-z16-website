@@ -440,14 +440,15 @@ const pluginHighlights = [
       <!-- Drum Machine Header -->
       <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <div class="max-w-2xl">
-          <p class="font-mono text-xs text-amber-500">New · Live Performance Drum Engine</p>
+          <p class="font-mono text-xs text-amber-500">Live Performance Drum Engine</p>
           <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-white text-balance sm:text-4xl">
             11-track polymetric Drum Machine, built into the rack.
           </h2>
           <p class="mt-3 text-base text-slate-400">
             Sequence 8 quantized pattern banks (A–H) with per-track step lengths, accents, ratchets,
             Chain mode, Autofill, Repeater (÷2/÷3/÷4), 20 style generators, and a Bjorklund Euclidean
-            rhythm engine—driving the Z16 Synth Kit, ready at the first start and synthesized without recordings, or your own samples.
+            rhythm engine. Three kits synthesized without recordings, electronic, acoustic and percussion, or your own samples; and a library of
+            about 150 patterns, where Variation makes new ones from any of them.
           </p>
         </div>
 
