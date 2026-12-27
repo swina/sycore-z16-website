@@ -78,7 +78,7 @@ export const RACK_SCREENS: RackScreen[] = [
     group: 'Performance',
     image: '/assets/screens/performance.webp',
     thumb: '/assets/screens/performance-small.webp',
-    alt: 'SY.CORE Z-16 Performance page with a version of the demo Autumn Motorway: coloured pads for the parts, the sounds of the played part on pads 9 to 16, encoders and a volume under each part, and eight named stages in the last row',
+    alt: 'SY.CORE Z-16 Performance page with a version of the demo Autumn Motorway: coloured pads for the parts, the sounds of the played part on pads 9 to 16, encoders and a volume under each part, and eight named stages in the last row, the second one on',
     summary:
       'Play the whole rack live, from a touch screen, a mouse or a MIDI controller. The upper pads choose a part, the lower ones bring in its sequences, sounds or drum patterns, always in time.',
     highlights: [
