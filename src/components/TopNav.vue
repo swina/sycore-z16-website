@@ -5,12 +5,12 @@ import { Menu, X } from 'lucide-vue-next';
 const mobileOpen = ref(false);
 
 const navLinks = [
+  { href: '#listen', label: 'Listen' },
   { href: '#rack-views', label: 'Rack Views' },
   { href: '#live', label: 'Live' },
   { href: '#master', label: 'Master' },
   { href: '#step-sequencer', label: 'Sequencer' },
   { href: '#morph-lab', label: 'Morph Lab' },
-  { href: '#mod-matrix', label: 'Mod Matrix' },
   { href: '#drum-machine', label: 'Drums' },
   { href: '#manual', label: 'Manual' },
 ];

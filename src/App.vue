@@ -3,6 +3,7 @@ import { onMounted, onUnmounted, ref } from 'vue';
 import { Lock } from 'lucide-vue-next';
 import TopNav from './components/TopNav.vue';
 import HeroSection from './components/HeroSection.vue';
+import ListenSection from './components/ListenSection.vue';
 import RackExplorer from './components/RackExplorer.vue';
 import MorphFilterLab from './components/MorphFilterLab.vue';
 import LiveSection from './components/LiveSection.vue';
@@ -54,6 +55,7 @@ onUnmounted(() => {
 
     <main>
       <HeroSection @inspect-image="openLightbox" />
+      <ListenSection />
       <RackExplorer
         @inspect-image="openLightbox"
         @open-admin="openAdmin('gallery')"
@@ -94,6 +96,7 @@ onUnmounted(() => {
         </div>
 
         <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-6 text-xs text-slate-400">
+          <a href="#listen" class="transition-colors hover:text-white">Listen</a>
           <a href="#rack-views" class="transition-colors hover:text-white">Rack Views</a>
           <a href="#live" class="transition-colors hover:text-white">Performance</a>
           <a href="#master" class="transition-colors hover:text-white">Master</a>
