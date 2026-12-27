@@ -727,7 +727,7 @@ async function refreshAll() {
                     <input
                       v-model="imageForm.imageUrl"
                       type="text"
-                      placeholder="https://... oppure /assets/aistudio/..."
+                      placeholder="https://... oppure /assets/screens/..."
                       class="w-full rounded-md border border-slate-700 bg-[#0B0F17] px-3 py-2 font-mono text-xs text-white placeholder:text-slate-500 focus:border-amber-500 focus:outline-none"
                     />
                   </div>

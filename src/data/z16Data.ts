@@ -4,6 +4,8 @@ export interface RackScreen {
   title: string;
   group: 'Performance' | 'Sound Design' | 'Sampling & Mix' | 'System';
   image: string;
+  /** 480 px wide; without it the whole image is used */
+  thumb?: string;
   alt: string;
   summary: string;
   highlights: string[];
@@ -53,7 +55,8 @@ export const RACK_SCREENS: RackScreen[] = [
     tabLabel: 'Main',
     title: 'Main Panel & Recessed OLED Faceplate',
     group: 'Performance',
-    image: '/assets/aistudio/main-z16_6e535edd.png',
+    image: '/assets/screens/main-panel.webp',
+    thumb: '/assets/screens/main-panel-small.webp',
     alt: 'SY.CORE Z-16 Main Panel showing recessed OLED display, interactive filter curve, parameter encoders, and 16 MIDI A to P macro knobs',
     summary:
       'A 19-inch 2U rack faceplate engineered for live performance. Drag directly on the interactive filter curve to sweep Cutoff and Resonance, toggle offline Spectrum & Harmonics analysis, and control all 16 MIDI A–P macro encoders without page switching.',
@@ -73,8 +76,9 @@ export const RACK_SCREENS: RackScreen[] = [
     tabLabel: 'Performance',
     title: 'Sixteen Pads, Eight Stages, One Play',
     group: 'Performance',
-    image: '/assets/aistudio/performance-z16.png',
-    alt: 'SY.CORE Z-16 Performance page with the demo Concrete Rain: coloured pads for the parts, drum patterns on pads 9 to 16, named stages, and encoders and a volume under each part',
+    image: '/assets/screens/performance.webp',
+    thumb: '/assets/screens/performance-small.webp',
+    alt: 'SY.CORE Z-16 Performance page with a version of the demo Autumn Motorway: coloured pads for the parts, the sounds of the played part on pads 9 to 16, encoders and a volume under each part, and eight named stages in the last row',
     summary:
       'Play the whole rack live, from a touch screen, a mouse or a MIDI controller. The upper pads choose a part, the lower ones bring in its sequences, sounds or drum patterns, always in time.',
     highlights: [
@@ -93,7 +97,8 @@ export const RACK_SCREENS: RackScreen[] = [
     tabLabel: 'Setlist',
     title: 'Tracks With Crossfade, Each With Its Performance',
     group: 'Performance',
-    image: '/assets/aistudio/setlist-z16.png',
+    image: '/assets/screens/setlist.webp',
+    thumb: '/assets/screens/setlist-small.webp',
     alt: 'SY.CORE Z-16 Setlist page with two tracks, a performance chosen for each, a three second crossfade, and volume, fade in and end settings on every row',
     summary:
       'The tracks of a concert in a row, in the standalone app. Each one can put on the performance to play over it, recall a stage and start it with the track.',
@@ -109,11 +114,33 @@ export const RACK_SCREENS: RackScreen[] = [
     ],
   },
   {
+    id: 'master',
+    tabLabel: 'Master',
+    title: 'From a Recording to a File to Publish',
+    group: 'Performance',
+    image: '/assets/screens/master.webp',
+    thumb: '/assets/screens/master-small.webp',
+    alt: 'SY.CORE Z-16 Master page: loudness, true peak and range before and after, the spectra of original and master one over the other, six equalizer points to drag, and a compressor in three bands',
+    summary:
+      'Choose where the piece goes, listen to the master against the original at the same loudness, save it. The recording is never touched, and any WAV, FLAC or MP3 will do.',
+    highlights: [
+      'A and B play in step and equally loud: what you judge is the sound, not the volume.',
+      'Six equalizer bands to drag on the spectrum, of the whole piece or live.',
+      'A true-peak limiter that goes through the piece until the loudness is the one asked for.',
+    ],
+    keySpecs: [
+      { label: 'Loudness', value: '-40 to -5 LUFS' },
+      { label: 'Compressor', value: '3 Bands' },
+      { label: 'Available In', value: 'Standalone App' },
+    ],
+  },
+  {
     id: 'voice-filter',
     tabLabel: 'Voice & Filter',
     title: 'Dual-Osc Synth, ZDF Ladder & Morph Filter',
     group: 'Sound Design',
-    image: '/assets/aistudio/voice-filter-z16_066ca916.png',
+    image: '/assets/screens/voice-filter.webp',
+    thumb: '/assets/screens/voice-filter-small.webp',
     alt: 'SY.CORE Z-16 Voice and Filter view displaying filter Frame A and Frame B morph controls, oscillator parameters, three DADSR envelopes, and two LFOs',
     summary:
       'Sculpt 4-point PolyBLEP oscillators or multisampled keygroups through 11 morphable filter models—including the zero-delay-feedback LADDER 24 transistor ladder. Features independent OSC B + PWM, oscillator stereo WIDTH, and per-voice ANALOG DRIFT.',
@@ -133,7 +160,8 @@ export const RACK_SCREENS: RackScreen[] = [
     tabLabel: 'Mod Matrix',
     title: '24-Slot Patchbay & Cord-to-Cord Matrix',
     group: 'Sound Design',
-    image: '/assets/aistudio/mod-matrix-z16_50f5371f.png',
+    image: '/assets/screens/mod-matrix.webp',
+    thumb: '/assets/screens/mod-matrix-small.webp',
     alt: 'SY.CORE Z-16 Modulation Matrix in Patch Bay view with nine cables: LFO, envelope and velocity on the filter cutoff, macros on the effects, and MIDI B moving the amount of another cord',
     summary:
       'Patch 24 bipolar modulation cords (-100% to +100%), each of which can modulate another. Switch freely between visual Patch Bay cables, high-density Pin Matrix, or Classic 3×8 encoder rows—and modulate any cord depth from another cord.',
@@ -153,7 +181,8 @@ export const RACK_SCREENS: RackScreen[] = [
     tabLabel: 'FX',
     title: 'Per-Preset Insert Chain, Aux Sends & Limiter',
     group: 'Sound Design',
-    image: '/assets/aistudio/preset-fx-z16_6bb7a27b.png',
+    image: '/assets/screens/preset-fx.webp',
+    thumb: '/assets/screens/preset-fx-small.webp',
     alt: 'SY.CORE Z-16 Preset FX view showing Master FX 1 and FX 2 sends, Amp Gain and Look-Ahead Limiter, and two serial insert FX slots',
     summary:
       'Every preset carries two serial stereo insert processors, scalable Master FX 1 & 2 aux sends, and a dedicated output stage with a look-ahead peak limiter. Mark any FX Template as ★ DEFAULT to auto-apply it in the Preset Generator.',
@@ -173,7 +202,8 @@ export const RACK_SCREENS: RackScreen[] = [
     tabLabel: 'Preset Gen',
     title: '16-Category Preset Generator & Harmonic Analyzer',
     group: 'Sound Design',
-    image: '/assets/aistudio/preset-generator-z16_e75f78e9.png',
+    image: '/assets/screens/preset-gen.webp',
+    thumb: '/assets/screens/preset-gen-small.webp',
     alt: 'SY.CORE Z-16 Preset Generator displaying instrument categories, 9 moods, DNA sliders, filter curve, and offline spectrum and 32-harmonic bar analyzer',
     summary:
       'Synthesize complete, stage-ready patches across 16 instrument categories—now including drawbar Organ and one-shot Drum/Perc—plus Analog Ladder 24 morph focus and an offline FFT spectrum and 32-harmonic analyzer.',
@@ -193,7 +223,8 @@ export const RACK_SCREENS: RackScreen[] = [
     tabLabel: 'Step Sequencer',
     title: '16 Independent Per-Part Step Sequencers (SEQ)',
     group: 'Performance',
-    image: '/assets/aistudio/part-sequencer-z16_5e1c606a.png',
+    image: '/assets/screens/step-sequencer.webp',
+    thumb: '/assets/screens/step-sequencer-small.webp',
     alt: 'SY.CORE Z-16 Step Sequencer screen showing 16 steps with notes and velocities, the Sequence Generator set to Berlin School in C minor, and the P1 lane moving the filter cutoff',
     summary:
       'Every one of the 16 multitimbral parts has its own sample-accurate step sequencer saved inside the preset: up to 64 steps × 4 polyphonic notes across Pages A–D, 8 generative step parameter lanes (P1–P8), 24-style Sequence Generator, recording from the keyboard, and a library with 450 factory sequences.',
@@ -213,7 +244,8 @@ export const RACK_SCREENS: RackScreen[] = [
     tabLabel: 'Drum Machine',
     title: '11-Track Drum Machine with Style Generator',
     group: 'Performance',
-    image: '/assets/aistudio/drum-z16.png',
+    image: '/assets/screens/drum-machine.webp',
+    thumb: '/assets/screens/drum-machine-small.webp',
     alt: 'SY.CORE Z-16 Drum Machine showing an Acid pattern on 11 tracks and 16 steps, pattern tabs A to H, style generator, groove, chain, autofill and fill controls',
     summary:
       'A complete drum section inside the rack: 11 tracks, 8 patterns that switch in time, and generators that write the groove, the fills and the dynamics. It plays any part, so the drums go through the same mixer, effects and outputs as everything else.',
@@ -233,7 +265,8 @@ export const RACK_SCREENS: RackScreen[] = [
     tabLabel: 'Keymap & Zones',
     title: 'Multisample Keymap & Loop Waveform Editor',
     group: 'Sampling & Mix',
-    image: '/assets/aistudio/keymap-zones-z16_208c5d34.png',
+    image: '/assets/screens/keymap-zones.webp',
+    thumb: '/assets/screens/keymap-zones-small.webp',
     alt: 'SY.CORE Z-16 Keymap and Zones editor showing the drum kit zones on the C-1 to G9 keyboard, the parameters of the selected zone, and its waveform in full detail',
     summary:
       'Inspect and edit multi-zone instruments across the full C-1 to G9 keyboard range. Powered by 4-point cubic Hermite interpolation and click-free crossfade looping with native importers for .E4B, SoundFont 2, .SFZ, and .WAV folders.',
@@ -253,7 +286,8 @@ export const RACK_SCREENS: RackScreen[] = [
     tabLabel: '16-Ch Mixer',
     title: '16-Channel Multitimbral Part Mixer & Layering',
     group: 'Sampling & Mix',
-    image: '/assets/aistudio/mixer-z16_f9b608b1.png',
+    image: '/assets/screens/mixer.webp',
+    thumb: '/assets/screens/mixer-small.webp',
     alt: 'SY.CORE Z-16 16-Channel Multitimbral Part Mixer showing CH 01 to CH 16 with MIDI IN routing, Mute, Solo, Program Change toggles, volume, pan, and aux presets',
     summary:
       'Command all 16 independent parts in a single high-density console. Assign multiple parts to the same MIDI IN channel to build rich velocity-balanced hardware layers, toggle per-part Program Change filtering, and load or save full Multi-Setups.',
@@ -273,7 +307,8 @@ export const RACK_SCREENS: RackScreen[] = [
     tabLabel: 'Banks',
     title: 'Bank, Category & Portable .Z16 Sound Pack Manager',
     group: 'Sampling & Mix',
-    image: '/assets/aistudio/banks-presets-z16_bf4c7b9e.png',
+    image: '/assets/screens/banks-presets.webp',
+    thumb: '/assets/screens/banks-presets-small.webp',
     alt: 'SY.CORE Z-16 Banks and Presets page showing the bank menu, search and filters, move and copy controls, and the preset list with category and type columns',
     summary:
       'Organize thousands of patches across MIDI Program Change banks with instant search, source filters (Synth, E4B, SF2, SFZ, WAV), Favorites, bulk category assignment, and portable .z16 Sound Packs that bundle presets and WAV samples into one shareable archive.',
@@ -293,7 +328,8 @@ export const RACK_SCREENS: RackScreen[] = [
     tabLabel: 'Output Bus',
     title: '8-Bus Multi-Out Routing & Global Master FX',
     group: 'Sampling & Mix',
-    image: '/assets/aistudio/output-bus-z16_d60de069.png',
+    image: '/assets/screens/output-bus.webp',
+    thumb: '/assets/screens/output-bus-small.webp',
     alt: 'SY.CORE Z-16 Output and Bus Matrix displaying 8 stereo bus strips, Aux FX A Stereo Chorus and Ping-Pong Delay, Aux FX B Algorithmic Reverb, and per-channel bus routing',
     summary:
       'Route any of the 16 MIDI parts to 8 stereo buses (OUT 1/2 through OUT 15/16) or 8 mono direct outputs (MONO 1–8) for multi-channel DAW tracking—or enable automatic 2-channel downmix for headphone and laptop sessions.',
@@ -313,7 +349,8 @@ export const RACK_SCREENS: RackScreen[] = [
     tabLabel: 'MIDI & Macros',
     title: '16-Ch MIDI Router, Keyboard Split & MIDI Learn',
     group: 'System',
-    image: '/assets/aistudio/midi-z16_fa78da24.png',
+    image: '/assets/screens/midi.webp',
+    thumb: '/assets/screens/midi-small.webp',
     alt: 'SY.CORE Z-16 MIDI configuration screen displaying Launchkey MK4 input device, 16-channel activity monitor, Live MIDI Monitor, and MIDI A to P CC mapping grid',
     summary:
       'Low-latency midir routing across all 16 channels with 3-range Keyboard Split, per-split Latch (FIFO/BLOCK with CC MIDI Learn), external 24 PPQN MIDI Clock sync, and one-click MIDI Learn for all 16 hardware macros.',
@@ -333,7 +370,8 @@ export const RACK_SCREENS: RackScreen[] = [
     tabLabel: 'Audio & DSP',
     title: 'Native Rust Audio Driver & Multi-Core DSP Engine',
     group: 'System',
-    image: '/assets/aistudio/audio-z16_35494cbc.png',
+    image: '/assets/screens/audio.webp',
+    thumb: '/assets/screens/audio-small.webp',
     alt: 'SY.CORE Z-16 Audio settings screen displaying Native Rust WASAPI driver, 48000 Hz sample rate, 6 DSP worker threads, and real-time engine diagnostics',
     summary:
       'Built on cpal and a lock-free multi-core Rust DSP scheduler with configurable worker threads, CPU affinity limits, and automatic idle channel sleep. The same engine runs as a VST3 / CLAP plugin.',
@@ -353,7 +391,8 @@ export const RACK_SCREENS: RackScreen[] = [
     tabLabel: 'Boot Screen',
     title: '2U Hardware Power-On Splash & Morph Filter Scope',
     group: 'Performance',
-    image: '/assets/aistudio/splashscreen-z16_fc943a4f.png',
+    image: '/assets/screens/splashscreen.webp',
+    thumb: '/assets/screens/splashscreen-small.webp',
     alt: 'SY.CORE Z-16 hardware power-on splash screen displaying the Morph Filter Scope, 16-channel 128-voice specifications, and Power On button',
     summary:
       'Every session begins with the 2U hardware initialization faceplate displaying live Frame A → Formant B morph telemetry, Native Rust 48 kHz / 32-bit DSP confirmation, and optional skip-intro boot for rapid studio recall.',

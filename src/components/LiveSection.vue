@@ -12,7 +12,7 @@ const { rackScreen } = useZ16Store();
 
 const screens = computed(() =>
   [
-    { id: 'performance', caption: 'Performance: the parts above, the patterns of the drums below, and the stages' },
+    { id: 'performance', caption: 'Performance: the parts above, the sounds to play below, the controls of each part, and the stages' },
     { id: 'setlist', caption: 'Setlist: two tracks, each with its performance' },
   ].map(({ id, caption }) => {
     const { image: src, title, alt } = rackScreen(id);
@@ -122,8 +122,8 @@ const demos = [
             <img
               :src="screen.src"
               :alt="screen.alt"
-              width="1202"
-              height="832"
+              width="1200"
+              height="830"
               loading="lazy"
               referrerpolicy="no-referrer"
               class="block h-auto w-full"

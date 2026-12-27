@@ -1,9 +1,18 @@
 <script setup lang="ts">
-import { BookOpen } from 'lucide-vue-next';
+import { computed } from 'vue';
+import { BookOpen, Maximize2 } from 'lucide-vue-next';
+import { useZ16Store } from '../composables/useZ16Store';
 
 const emit = defineEmits<{
   (e: 'open-guide'): void;
+  (e: 'inspect-image', payload: { src: string; title: string; alt: string }): void;
 }>();
+
+const { rackScreen } = useZ16Store();
+const screen = computed(() => {
+  const { image: src, title, alt } = rackScreen('master');
+  return { src, title, alt };
+});
 
 const targets = [
   { name: 'Streaming', loudness: '-14 LUFS', file: '24-bit WAV' },
@@ -60,6 +69,21 @@ const tools = [
           <span>Read the Master Guide</span>
         </button>
       </div>
+
+      <button
+        type="button"
+        class="group relative mt-10 block w-full overflow-hidden rounded-lg border border-slate-800 bg-[#06090F] text-left focus-visible:outline-2 focus-visible:outline-amber-500"
+        :aria-label="`Inspect ${screen.title} screenshot fullscreen`"
+        @click="emit('inspect-image', screen)"
+      >
+        <img :src="screen.src" :alt="screen.alt" width="1200" height="830" loading="lazy" referrerpolicy="no-referrer" class="block h-auto w-full" />
+        <span
+          class="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded bg-slate-950/85 px-2.5 py-1.5 font-mono text-[11px] text-slate-200 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+        >
+          <Maximize2 class="h-3 w-3 text-amber-400" />
+          <span>Inspect</span>
+        </span>
+      </button>
 
       <div class="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12">
         <table class="w-full self-start border-collapse text-left text-sm lg:col-span-5">

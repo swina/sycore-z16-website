@@ -61,7 +61,7 @@ onUnmounted(() => {
         @open-admin="openAdmin('gallery')"
       />
       <LiveSection @inspect-image="openLightbox" @open-guide="openDocument" />
-      <MasterSection @open-guide="openDocument('master')" />
+      <MasterSection @inspect-image="openLightbox" @open-guide="openDocument('master')" />
       <SequencerSection @inspect-image="openLightbox" @open-manual="openDocument('manual')" />
       <MorphFilterLab />
       <MatrixSection @inspect-image="openLightbox" />

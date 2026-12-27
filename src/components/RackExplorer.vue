@@ -269,7 +269,7 @@ function markBroken(id: string) {
         >
           <img
             v-if="!brokenImages[screen.id]"
-            :src="screen.image"
+            :src="screen.thumb ?? screen.image"
             :alt="`${screen.tabLabel} thumbnail`"
             referrerpolicy="no-referrer"
             loading="lazy"
