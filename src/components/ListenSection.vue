@@ -79,8 +79,12 @@ onUnmounted(() => audio.value?.pause());
           Hear it first. Then open it and take it apart.
         </h2>
         <p class="mt-3 text-base text-slate-400">
-          Four of the performances that come with the app, going from one stage to the next. Every sound is synthesized by the
-          Z-16, drums included, with its own effects and its own limiter. Load the same performance and play it your way.
+          Four of the performances that come with the app, going from one stage to the next. Load the same one and play it
+          your way.
+        </p>
+        <p class="mt-4 border-l-2 border-amber-500 pl-4 text-base text-slate-200">
+          Made with the Z-16 and nothing else: its synthesizer, its step sequencers, its drum machine and its effects, recorded
+          straight from its own output. No other instruments, no plugins, no DAW.
         </p>
       </div>
 
