@@ -20,21 +20,50 @@ const isOn = (track: ListenTrack) => current.value === track;
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const played = (track: ListenTrack, i: number) => isOn(track) && time.value / track.seconds > i / track.peaks.length;
 
+/** Files taken whole. The server doesn't send a piece of a file, so the browser can't jump in one that is still
+ *  arriving: to jump, the track goes on from here. Only when it is asked for. */
+const whole = new Map<string, Promise<string>>();
+function wholeFile(src: string): Promise<string> {
+  let file = whole.get(src);
+  if (!file) {
+    file = fetch(src).then(async (res) => {
+      if (!res.ok) throw new Error(`${res.status}`);
+      return URL.createObjectURL(await res.blob());
+    });
+    file.catch(() => whole.delete(src)); // tried again the next time
+    whole.set(src, file);
+  }
+  return file;
+}
+/** Grows at every start and jump: only the last one counts */
+let asked = 0;
+
 /** One player for all: a track stops the one before. */
 async function start(track: ListenTrack, from?: number) {
   const player = audio.value;
   if (!player) return;
   failed.value = false;
+  const mine = ++asked;
+  if (isOn(track)) from ??= wanted ?? undefined; // PLAY while a jump is still on its way
   if (!isOn(track)) {
+    player.pause();
     current.value = track;
     wanted = null;
-    player.src = track.src;
     time.value = 0;
+    if (from === undefined) player.src = track.src;
   }
   if (from !== undefined) {
-    if (player.readyState > 0) player.currentTime = from;
-    else wanted = from;
+    wanted = from; // the clock waits there
     time.value = from;
+    let src = track.src;
+    try {
+      src = await wholeFile(track.src);
+    } catch {
+      // as it comes: the browser does what it can
+    }
+    if (mine !== asked) return;
+    if (player.src !== new URL(src, location.href).href) player.src = src;
+    else if (player.readyState > 0) known();
   }
   try {
     await player.play();
@@ -67,7 +96,10 @@ function ended() {
   time.value = 0;
 }
 
-onUnmounted(() => audio.value?.pause());
+onUnmounted(() => {
+  audio.value?.pause();
+  whole.forEach((file) => void file.then(URL.revokeObjectURL, () => {}));
+});
 </script>
 
 <template>
