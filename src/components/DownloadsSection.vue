@@ -14,6 +14,7 @@ import {
   type DownloadCategory,
 } from '../composables/useZ16Store';
 import { useReleases } from '../composables/useReleases';
+import { REPO_URL } from '../site';
 
 const emit = defineEmits<{
   (e: 'open-admin', tab: 'gallery' | 'downloads'): void;
@@ -175,7 +176,7 @@ function isRelativePath(url: string): boolean {
       </div>
 
       <!-- Before installing -->
-      <div class="mt-6 grid grid-cols-1 gap-6 border-t border-slate-800/80 pt-6 text-sm leading-relaxed text-slate-400 lg:grid-cols-2">
+      <div class="mt-6 grid grid-cols-1 gap-6 border-t border-slate-800/80 pt-6 text-sm leading-relaxed text-slate-400 lg:grid-cols-3">
         <div>
           <h3 class="font-display text-sm font-semibold text-white">First start</h3>
           <p class="mt-1.5">
@@ -189,6 +190,17 @@ function isRelativePath(url: string): boolean {
           <p class="mt-1.5">
             Load and share only SoundFonts, banks and samples you have the right to use. Sound packs and banks
             exported with their samples contain copies of them.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-display text-sm font-semibold text-white">Code signing policy</h3>
+          <p class="mt-1.5">
+            The project is applying for free code signing provided by
+            <a href="https://about.signpath.io" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-white">SignPath.io</a>,
+            certificate by
+            <a href="https://signpath.org" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-white">SignPath Foundation</a>.
+            The program sends nothing to anyone unless you ask it to.
+            <a :href="`${REPO_URL}#code-signing-policy`" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-white">Roles and privacy</a>
           </p>
         </div>
       </div>
