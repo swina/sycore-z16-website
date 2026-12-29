@@ -42,8 +42,8 @@ The **MASTER** page (`Shift+F4`, only in the app) takes a recording and makes th
 
 A and B play together, in step: the change is at once and you don't lose the point.
 
-- **SAME LOUDNESS** (on) makes them equally loud. Leave it on: the louder of two sounds always seems the better, and here you want to judge the sound.
-- **B · PREVIEW**: you have changed equalizer or compressor, and hear them while you move them. The limiter is not in it.
+- **SAME LOUDNESS** (on) makes them equally loud: if you turn up a band that is a large part of the sound, as the bass, the rest goes down a little. Leave it on: the louder of two sounds always seems the better, and here you want to judge the sound.
+- **B · PREVIEW**: you have changed equalizer or compressor, and hear them while you move them. A limiter only holds the peaks that would distort: loudness and limiter of the master are not in it.
 - **B · MASTER**: the master as it was made, limiter included.
 - Stop the performance before, or you hear that too. REC doesn't take this listening.
 
@@ -98,6 +98,16 @@ Change any value and it becomes *Custom*.
 **MAKE THE MASTER** goes through the file several times, until the loudness is the one asked for. You can go on playing in the meantime; **STOP** calls it off.
 
 The master is **temporary** until **SAVE MASTER**: make as many as you like, compare, and save the one you choose. It is lost if you make another one, open another file or close the app. The button is lit only when the master you have is that of the settings on the page.
+
+**EXPORT MP3** makes an MP3 of the same master beside the recording, to send or to put on a site; also after SAVE, and in more than one quality. The title in it is the name of the recording; **ARTIST** is what you write there, and is kept for the next ones.
+
+| | |
+|---|---|
+| **320 kbps** | The best: about 2.4 MB a minute |
+| **256**, **192** | Hard to tell from it on most music. 192 is about 1.4 MB a minute |
+| **128** | Small, and it can be heard on cymbals |
+
+The MP3 raises the peaks a little. The app listens to it again, and if they go over 0 dBTP it makes it a little lower: the note says how much. For the streaming services give the **WAV**: they make their own.
 
 A file is never written over: the next one is *(2)*. **OPEN THE FOLDER** shows it.
 

@@ -448,7 +448,7 @@ const pluginHighlights = [
             Sequence 8 quantized pattern banks (A–H) with per-track step lengths, accents, ratchets,
             Chain mode, Autofill, Repeater (÷2/÷3/÷4), 20 style generators, and a Bjorklund Euclidean
             rhythm engine. Three kits synthesized without recordings, electronic, acoustic and percussion, or your own samples; and a library of
-            about 150 patterns, where Variation makes new ones from any of them.
+            about 200 patterns, where Variation makes new ones from any of them.
           </p>
         </div>
 

@@ -55,7 +55,7 @@ const tools = [
             From the performance to a file you can publish.
           </h2>
           <p class="mt-3 text-base text-slate-400">
-            Record what you play, choose where it goes, listen to the result against the original, save it. Your recording is
+            Record what you play, choose where it goes, listen to the result against the original, save it as WAV or MP3. Your recording is
             never touched, and any WAV, FLAC or MP3 will do.
           </p>
         </div>
@@ -88,7 +88,7 @@ const tools = [
       <div class="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12">
         <table class="w-full self-start border-collapse text-left text-sm lg:col-span-5">
           <caption class="pb-3 text-left text-xs text-slate-400">
-            Loudness of the whole piece (EBU R 128). True peaks under -1 dBTP.
+            Loudness of the whole piece (EBU R 128). True peaks under -1 dBTP. From any master, also an MP3 of 128 to 320 kbps.
           </caption>
           <thead>
             <tr class="border-b border-slate-700 text-xs text-slate-400">

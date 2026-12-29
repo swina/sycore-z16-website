@@ -8,6 +8,7 @@ Connected to the SY.CORE Z-16 app, a Novation **Launchkey MK4** becomes the [PER
 - [Transport, stages, arrows](#transport-stages-arrows)
 - [Encoders and faders](#encoders-and-faders)
 - [A performance without touching the mouse](#a-performance-without-touching-the-mouse)
+- [Playing the rack, without PERFORMANCE](#playing-the-rack-without-performance)
 - [In a DAW, with the plugin](#in-a-daw-with-the-plugin)
 - [When something isn't as expected](#when-something-isnt-as-expected)
 
@@ -15,9 +16,12 @@ Connected to the SY.CORE Z-16 app, a Novation **Launchkey MK4** becomes the [PER
 
 1. Connect the Launchkey by USB and open the app. The order doesn't matter: it is found within a couple of seconds.
 2. On the PERFORMANCE page (`F2`) turn on **●**. The pads take the colours of the page.
-3. To play the keys, choose the Launchkey among the inputs in **MIDI > MIDI SETTINGS**. The switch for the pads is there too, and says if the keyboard is **IN USE**.
+3. To play the keys, choose the Launchkey among the inputs in **MIDI > MIDI SETTINGS**. There too is when the app uses its pads, faders and encoders, and if the keyboard is **IN USE** now:
+   - **OFF**: never.
+   - **PERFORMANCE**: while the performance is on. With it off the keyboard has its own pads.
+   - **ALWAYS**: with the performance off it [plays the rack](#playing-the-rack-without-performance).
 
-With PERFORMANCE off, or when the app closes, the keyboard has its own pads again.
+When the app closes the keyboard has its own pads again.
 
 ## Where everything is
 
@@ -58,6 +62,7 @@ One touch: loop on or off. **Two quick touches**: a single time. A pad that blin
 | **▲ ▼ on the right of the encoders** | The **preset** before / after on the selected part, also while it plays. Its sequences stay |
 | **▲ ▼ on the left of the pads** | The **performance** before / after, only when stopped |
 | **Buttons under the faders 1–8** | The stages |
+| **Function** (on the right of the lower pads) | From the performance to [the rack](#playing-the-rack-without-performance), and back. Pink = PERFORMANCE, blue = rack |
 | **Ninth button** | STORE: press it (it blinks red), then the stage to write |
 
 Stages: dark violet = stored; bright = what you hear; slowly blinking = the one you were in, changed since.
@@ -87,6 +92,28 @@ Select another part and the encoders are already where its sound is: nothing jum
 6. The stages, one after the other, to the end. **Play** or **Stop** to finish: with **MEASURE END** or **FADE OUT** set on the page, it ends as you decided.
 7. **Record** again, to end the recording. Then [MASTER](MASTER.md).
 
+## Playing the rack, without PERFORMANCE
+
+With **ALWAYS** in MIDI SETTINGS, while no performance is on. The **Function** button goes from one to the other: from the performance to the rack (and puts **ALWAYS** by itself in the settings), and back, when it turns **●** on and shows its page.
+
+| | |
+|---|---|
+| **Pads** | The 16 parts: a touch shows that part in the app. Blue = there, yellow = its sequencer is armed, green = it sounds, red = the one shown, grey = muted |
+| **Track ◂ ▸** | The part before / after |
+| **▲ ▼ on the right of the encoders** | The preset before / after on the part shown |
+| **Encoders** | *Plugin*: cutoff, resonance, attack, release, drive, morph, reverb and delay of the part shown, always in this order. *Mixer*: the pan, *Sends*: the reverb of eight parts |
+| **Faders 1–8**, and the ninth | The volumes of eight parts, and the master |
+| **Buttons under the faders** | Mute of the same parts, lit red. The ninth arms the sequencer of the part shown |
+| **▲ ▼ on the left of the pads** | ▼: faders, mutes, pan and reverb are of the parts 9–16. ▲: of 1–8 |
+| **Play**, **Stop**, **Record** | The general transport, and REC |
+| **Display** | The part, its preset, and if it is armed or muted |
+
+On the **DRUMS** page the upper pads are the patterns A–H (green = playing, blinking = from the next bar), the lower ones play the first eight sounds, as hard as you hit them, and the encoders are on the sound of the drums.
+
+The pads no longer send their notes: for those, *Shift* + the pad of the **Drum** mode, and *Shift* + *DAW* to come back. The keys play the part shown: choosing **ALWAYS** turns on **The keys play the part shown** in MIDI SETTINGS. Turn it off there, and they play the part on their MIDI channel.
+
+**The rack doesn't touch the performance.** Each has its own sounds, mixer, drums, split and tempo: going from one to the other stops the transport and you find each as you left it, with what you haven't saved. The rack begins as the performance, and goes on taking its sounds, also of another one that you load, until you change a sound, a volume, the split or a drum pattern there: from then on it keeps its own. **COPY TO THE RACK**, on the PERFORMANCE page, gives it those of the performance again.
+
 ## In a DAW, with the plugin
 
 All this is of the app. In a DAW the *DAW* mode of the keyboard belongs to the DAW, so the plugin needs a **Custom mode** and MIDI Learn. For Ableton Live:
@@ -102,10 +129,11 @@ All this is of the app. In a DAW the *DAW* mode of the keyboard belongs to the D
 
 | | |
 |---|---|
-| The pads keep their own colours | **●** is off, or the pads are in another mode: *Shift* + *DAW* |
+| The pads keep their own colours | **●** is off (and MIDI SETTINGS is not on **ALWAYS**), or the pads are in another mode: *Shift* + *DAW* |
 | **USED BY ANOTHER PROGRAM** in MIDI SETTINGS | A DAW has the keyboard. Close it, or turn off the Launchkey among its control surfaces |
 | The pads work and the keys don't sound | Choose the Launchkey as an input in MIDI SETTINGS; the part you play is the one on MIDI channel 1 |
+| I choose a part and the keys play another | Turn on **The keys play the part shown** in MIDI SETTINGS |
 | The arrows of the performances do nothing | They work only when stopped. The display says so |
 | The arrows of the presets do nothing | The Drum Machine or an empty pad is selected |
 | A fader does nothing | It has not reached the volume yet: move it further |
-| You want the pads for another program | Turn off the switch in MIDI SETTINGS |
+| You want the pads for another program | **OFF** in MIDI SETTINGS |

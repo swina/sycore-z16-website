@@ -85,11 +85,12 @@ export const RACK_SCREENS: RackScreen[] = [
       'A touch starts a sequence in loop at the next change, two quick touches play it a single time.',
       'Eight stages keep who plays what, with encoders and volumes, and recall it all together.',
       'Each drum pattern has its own autofill, every so many bars.',
+      'NEW… begins an empty performance, or one from a template in the key and scale you choose.',
     ],
     keySpecs: [
       { label: 'Pads', value: '8 Parts + 8 Slots' },
       { label: 'Stages', value: '8, With Names' },
-      { label: 'Demo Performances', value: '19' },
+      { label: 'Demo Performances', value: '26' },
     ],
   },
   {
@@ -122,7 +123,7 @@ export const RACK_SCREENS: RackScreen[] = [
     thumb: '/assets/screens/master-small.webp',
     alt: 'SY.CORE Z-16 Master page: loudness, true peak and range before and after, the spectra of original and master one over the other, six equalizer points to drag, and a compressor in three bands',
     summary:
-      'Choose where the piece goes, listen to the master against the original at the same loudness, save it. The recording is never touched, and any WAV, FLAC or MP3 will do.',
+      'Choose where the piece goes, listen to the master against the original at the same loudness, save it as WAV or MP3. The recording is never touched, and any WAV, FLAC or MP3 will do.',
     highlights: [
       'A and B play in step and equally loud: what you judge is the sound, not the volume.',
       'Six equalizer bands to drag on the spectrum, of the whole piece or live.',
@@ -227,7 +228,7 @@ export const RACK_SCREENS: RackScreen[] = [
     thumb: '/assets/screens/step-sequencer-small.webp',
     alt: 'SY.CORE Z-16 Step Sequencer screen showing 16 steps with notes and velocities, the Sequence Generator set to Berlin School in C minor, and the P1 lane moving the filter cutoff',
     summary:
-      'Every one of the 16 multitimbral parts has its own sample-accurate step sequencer saved inside the preset: up to 64 steps × 4 polyphonic notes across Pages A–D, 8 generative step parameter lanes (P1–P8), 24-style Sequence Generator, recording from the keyboard, and a library with 450 factory sequences.',
+      'Every one of the 16 multitimbral parts has its own sample-accurate step sequencer saved inside the preset: up to 64 steps × 4 polyphonic notes across Pages A–D, 8 generative step parameter lanes (P1–P8), 24-style Sequence Generator, recording from the keyboard, and a library with 600 factory sequences.',
     highlights: [
       'MANUAL, TRANSPORT, and KEY trigger modes with STAY / FOLLOW root transposition and learned MIDI note/CC triggers.',
       'Locks tightly to 24 PPQN external MIDI Clock (AUTO) with live CC-controllable SEQ DENSITY thinning and legato TIE steps.',
@@ -236,7 +237,7 @@ export const RACK_SCREENS: RackScreen[] = [
     keySpecs: [
       { label: 'Sequencers', value: '16 Independent (1 / Part)' },
       { label: 'Capacity', value: '64 Steps × 4 Notes + P1–P8' },
-      { label: 'Sequence Library', value: '450 Factory + 500 Yours' },
+      { label: 'Sequence Library', value: '600 Factory + 500 Yours' },
     ],
   },
   {
@@ -252,7 +253,7 @@ export const RACK_SCREENS: RackScreen[] = [
     highlights: [
       'Write a pattern with one of 20 styles, simple or complex, or with the Euclidean generator, then Humanize it.',
       'Chain patterns, add automatic fills every few bars (each pattern its own on the performance page), and use Repeat for live rolls.',
-      'Three synthesized kits, electronic, acoustic and percussion, your own sample on any track, and a Pattern Library with about 150 patterns, MIDI in and out, and Variation.',
+      'Three synthesized kits, electronic, acoustic and percussion, your own sample on any track, and a Pattern Library with about 200 patterns, MIDI in and out, and Variation.',
     ],
     keySpecs: [
       { label: 'Grid', value: '11 Tracks × 16 Steps' },
@@ -654,7 +655,7 @@ export const CORE_SPECIFICATIONS: Array<{ spec: string; value: string; notes: st
   {
     spec: 'Performance',
     value: '16 Pads · 8 Stages',
-    notes: 'General Play, sequences, sounds and drum patterns in time; MIDI Learn on every control, Launchkey MK4 without it (app)',
+    notes: 'General Play, sequences, sounds and drum patterns in time; volume and pan of every part, Solo, 26 demos and five templates; MIDI Learn on every control, Launchkey MK4 without it (app)',
   },
   {
     spec: 'Setlist & Recording',
@@ -664,7 +665,7 @@ export const CORE_SPECIFICATIONS: Array<{ spec: string; value: string; notes: st
   {
     spec: 'Mastering',
     value: '-14 / -11 / -8 LUFS or custom',
-    notes: 'Six-band equalizer on the spectrum, three-band compressor, true-peak limiter, A / B at the same loudness; 16 or 24 bit (standalone app)',
+    notes: 'Six-band equalizer on the spectrum, three-band compressor, true-peak limiter, A / B at the same loudness; WAV in 16 or 24 bit, MP3 up to 320 kbps (standalone app)',
   },
   {
     spec: 'DAW Integration',
@@ -781,6 +782,7 @@ export const MANUAL_CHAPTERS: ManualChapter[] = [
     points: [
       'Load a demo with SAVE / LOAD…, press Play, choose a part on pads 1–8 and touch pads 9–16 to bring its sequences in: once for a loop, twice quickly for a single time.',
       'STORE and then a stage keeps the combination; a touch recalls it at the next change. Right-click gives it a name.',
+      'NEW… begins your own: empty, or from a template (Berlin School, Ambient, Drum & Bass, EDM, Techno) in the key you choose. SOLO (O) lets you hear only the selected part.',
       'EDIT assigns the parts and gives each drum pattern its autofill. A Novation Launchkey MK4 follows the page by itself in the standalone app.',
     ],
   },
@@ -792,7 +794,7 @@ export const MANUAL_CHAPTERS: ManualChapter[] = [
     summary: 'Loudness, peaks, equalizer and compressor for a recording, or for any WAV, FLAC or MP3. Standalone app only.',
     points: [
       'Turn on For a master in FOLDER… before recording: 32-bit float, taken before the limiter, so no peak is cut.',
-      'Choose Streaming, CD or Club, MAKE THE MASTER, and compare A and B at the same loudness; SAVE MASTER writes the file beside the recording.',
+      'Choose Streaming, CD or Club, MAKE THE MASTER, and compare A and B at the same loudness; SAVE MASTER writes the file beside the recording, EXPORT MP3 the same master as MP3.',
       'Drag the equalizer on the spectrum and hear it at once; LIVE shows original and master as they play.',
     ],
   },

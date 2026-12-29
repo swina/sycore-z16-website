@@ -30,6 +30,7 @@ const cards = [
     points: [
       'The buttons under the faders recall the eight stages, Record starts and ends a recording.',
       '▲ ▼ beside the encoders change the sound of the selected part while it plays; those beside the pads, the performance.',
+      'It can play the rack too: sixteen parts on the pads, their volumes and mutes, sounds and drum patterns.',
     ],
   },
   {
@@ -57,11 +58,13 @@ const cards = [
 ];
 
 const demos = [
-  { style: 'Berlin School', names: 'Berlin Night Train · Radio Telescope · Autumn Motorway · Crystal Observatory · Phase Garden' },
+  { style: 'Berlin School', names: 'Berlin Night Train · Radio Telescope · Autumn Motorway · Crystal Observatory · Phase Garden · Night Running' },
   { style: 'Drum & Bass', names: 'Concrete Rain · Glass Elevator · Iron Swarm · Jungle Paper · Midnight Ferry' },
   { style: 'Ambient', names: 'Still Water Hours · Cloud Harbour · Snow on Antennas · Deep Greenhouse' },
   { style: 'EDM', names: 'Skyline Lift · Neon Parade · Afterglow Avenue' },
-  { style: 'Industrial · Electronic', names: 'Rust Cathedral · Soft Circuits' },
+  { style: 'Rock · Pop · Funk · Reggae', names: 'Gasoline Sunset · Postcard Summer · Corner Pocket · Sunday Dub' },
+  { style: 'Techno · Electronic', names: 'Tunnel Nine · Soft Circuits' },
+  { style: 'Industrial · Experimental', names: 'Rust Cathedral · Broken Barometer' },
 ];
 </script>
 
@@ -76,7 +79,7 @@ const demos = [
           </h2>
           <p class="mt-3 text-base text-slate-400">
             One Play for everything. The upper pads choose a part, the lower ones bring in its sequences, its sounds or the
-            drum patterns, always in time. Works on a touch screen, with any MIDI controller, and inside the plugin too.
+            drum patterns, always in time. Begin with a demo, or with a template in your key. Works on a touch screen, with any MIDI controller, and inside the plugin too.
           </p>
         </div>
 
@@ -100,7 +103,7 @@ const demos = [
         <div class="py-5 sm:px-6">
           <dt class="font-display text-base font-semibold text-white">Eight stages</dt>
           <dd class="mt-1.5 text-sm leading-relaxed text-slate-400">
-            Keep who plays what, with encoders and volumes, give it a name such as Intro or Drop, and recall it all together. Fade in, fade out, or stop at the end of the bar.
+            Keep who plays what, with encoders, volumes and pans, give it a name such as Intro or Drop, and recall it all together. Fade in, fade out, or stop at the end of the bar.
           </dd>
         </div>
         <div class="py-5 sm:pl-6">
@@ -159,7 +162,7 @@ const demos = [
       <div class="mt-6 rounded-lg border border-slate-800 bg-[#0B0F17] p-6">
         <h3 class="flex items-center gap-2 font-display text-base font-semibold text-white">
           <Disc3 class="h-4 w-4 shrink-0 text-amber-500" />
-          <span>Nineteen performances ready to play</span>
+          <span>Twenty-six performances ready to play</span>
         </h3>
         <dl class="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 md:grid-cols-[max-content_1fr]">
           <template v-for="demo in demos" :key="demo.style">

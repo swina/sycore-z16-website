@@ -248,7 +248,7 @@ const features = [
   {
     title: 'Nothing you generate is lost',
     detail:
-      'The library has 450 sequences of the factory and up to 500 of yours. Search them, listen, step through them while playing, take them in and out as MIDI files.',
+      'The library has 600 sequences of the factory and up to 500 of yours. Search them, listen, step through them while playing, take them in and out as MIDI files.',
   },
   {
     title: 'Sixteen at once',
