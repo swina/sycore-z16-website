@@ -25,14 +25,14 @@ The **PERFORMANCE** page (`F2`) turns the parts of SY.CORE Z-16 into something t
 
 1. Press `F2`. If **●** is not lit, touch it: PERFORMANCE is on.
 2. **SAVE / LOAD…**, choose **Berlin Night Train**, **LOAD**, and once more to confirm.
-3. Press **▶**. Nothing sounds yet: at the beginning no part is armed.
-4. Touch pad **8** (drums), then pad **9**. It blinks, and the drums enter at the next bar.
+3. It is loaded on its **STAGE 1**: press **▶**, and that is how it begins.
+4. Touch pad **8** (drums), then one of the pads **9–16**. It blinks, and the drums enter at the next bar.
 5. Touch pad **2** (bass), then one of the pads **9–14**. Go on with **3** (strings) and **4** (arpeggio). Any sequence goes with any other.
 6. Touch a lit lower pad again: that part leaves at the next bar.
 7. Touch a lower pad **twice, quickly**: it plays a single time, then all is as before.
 8. Play the lead on the keyboard, on MIDI channel 1.
 
-With **Still Water Hours**, or one of the other demos, there is a quicker way in: press **▶** and then **STAGE 1**, **2**, **3**…
+With **Still Water Hours**, or one of the other demos, there is a quicker way in: press **▶** and then **STAGE 2**, **3**, **4**…
 
 ## The page
 
@@ -61,7 +61,7 @@ With **Still Water Hours**, or one of the other demos, there is a quicker way in
 | Green | Playing |
 | Red | Selected; dark red if it is off |
 
-**Under each pad**, with the name of its part: three encoders, its volume and a small **PAN**. Drag up and down (`Shift` = fine), double-click a fader for 100 %. **Right-click** an encoder to choose what it moves. **DENSITY** is the one to try live: turned down, the sequence loses its weakest notes first and never its shape.
+**Under each pad**, with the name of its part: three encoders, its volume and a small **PAN**. Drag up and down (`Shift` = fine), double-click a fader for 100 %. **Right-click** an encoder to choose what it moves, the MIDI controls of the sound's Modulation Matrix included. **DENSITY** is the one to try live: turned down, the sequence loses its weakest notes first and never its shape.
 
 ## Build your own
 
@@ -99,7 +99,7 @@ A stage keeps which parts are on, with which sequence, and also their encoders a
 | Violet | Stored |
 | Bright | What you hear now |
 | Blinking quickly | It comes at the next change |
-| Blinking slowly | The one you were in, and you have changed a pad since |
+| Blinking slowly | The one you were in, changed since: a pad, an encoder, a pan or a volume. **To store, or the change is lost** at the next touch |
 
 When it blinks slowly you may touch it, to go back, or press **STORE** and touch it, to keep the change. A right-click gives it a **name**: *Intro*, *Drop*, *Break*…
 
@@ -154,7 +154,7 @@ For a whole concert, the **SETLIST** page (`F3`) puts performances and audio tra
 
 | | |
 |---|---|
-| I press ▶ and hear nothing | No part is armed after loading: select one and touch a pad 9–16, or touch a stage |
+| I press ▶ and hear nothing | No part is armed: the performance has no stage 1, or the app has just started. Touch a stage, or select a part and touch a pad 9–16 |
 | The touch does nothing at once | It waits for the next change. The menu under the filter: *At once* if you prefer |
 | A pad 1–8 doesn't switch its part | It only selects it. The lower pads switch it |
 | The lower pads change the sound, not the sequence | It is the part on MIDI channel 1, the one you play |

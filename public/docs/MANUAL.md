@@ -748,7 +748,7 @@ Touch = the part enters or leaves (and is selected). Each pad shows the part, th
 | Green | Playing |
 | Red | The part selected (not in EDIT), dark when it is off. Its state is written on it |
 
-- **At the beginning nothing is armed**: when a performance is loaded, or the app starts, the parts with sequences and the drums are off. Touch pads **9–16** to arm them, before PLAY or while it runs. In a DAW project the pads are as they were saved.
+- **A performance is loaded on its STAGE 1**, stopped: **PLAY** begins from there. Without a stage 1, and when the app starts, nothing is armed: the parts with sequences and the drums are off, and pads **9–16** arm them, before PLAY or while it runs. In a DAW project the pads are as they were saved.
 - With PERFORMANCE on, loading another preset on a part that has sequences on its pads changes only the **sound**: the sequence in use stays. On the other parts a preset brings its own sequence, if it has one.
 - A touch **only selects** the part: whatever plays goes on. To bring it in or out use its sequences, in the lower row.
 - The part on **MIDI channel 1** (P01, unless MIDI IN says otherwise) is the one **played from the keyboard**: its pads 9–16 are **presets**, see below. Any part with nothing on the lower row is switched by its own pad: a touch selects it, another one is on / off.
@@ -765,7 +765,7 @@ A **stage** keeps a combination: which of the pads 1–8 are on, and with which 
 
 - **STORE**, then a stage: writes it, over what was there. STORE again calls it off. While something waits for the change, what is coming is stored.
 - **A touch** on a stage recalls it: all the parts change together, at the next change. What is already so goes on undisturbed. With the transport stopped it arms the pads for PLAY.
-- Violet = stored, bright = the pads are like that now, blinking = from the next change. Blinking slowly between bright and violet = the last one recalled, with a pad changed since: touch it to go back to it, or **STORE** and touch it to keep the changes.
+- Violet = stored, bright = the pads are like that now, blinking = from the next change. Blinking slowly between bright and violet = the last one recalled, with a pad, an encoder, a pan or a volume changed since: touch it to go back to it, or **STORE** and touch it to keep the changes.
 - Right-click (or a long touch): MIDI Learn (STORE too), **Empty the stage** and its **Name** (*Intro*, *Drop*…), up to 24 characters: Enter keeps it, Esc calls it off. Writing the stage again with STORE leaves the name.
 - A stage remembers the **places** of the sequences (pads 9–16), not the notes: if you put another sequence there, the stage plays that one.
 - It keeps the **controllers** too: the three encoders, the pan and the volume of each pad, and the preset of the played part. They change with the sequences, at the next change; touch the active stage again to put them back after moving them. The master volume is not in it.
@@ -796,7 +796,7 @@ Changes made with the knobs are not on the pad by themselves: open the list and 
 
 ### Encoders and faders (under the pads, not in EDIT)
 - Under each upper pad, with the name of its part: three encoders, the **volume** of its part, with its level beside the fader, and next to it a small **PAN**. Encoders: **CUTOFF**, **RESONANCE** and, for a part with a sequence and for the drums, **DENSITY**; the parts played live have **REVERB** there. DENSITY thins that part's sequence only (on top of the general SEQ DENSITY); on the drums each track loses its weakest hits first, the pattern is not changed.
-- **Right-click** an encoder to choose what it moves: filter, amp envelope, oscillators, sends, inserts, compressor, gain, pan, density. **GAIN** is the AMP of the preset (−24…+12 dB): for a part that stays low with its volume at the top, such as the played one. The choice is kept with the pad.
+- **Right-click** an encoder to choose what it moves: filter, amp envelope, oscillators, sends, inserts, compressor, gain, pan, density. Under *Modulation Matrix* there are the **MIDI A–P** controls that the sound of the part uses, with what they do (`MIDI K · REVERB`): the encoder moves them on this part only. When a preset has reverb, delay or an insert under a MIDI control, *(under MIDI K)* is written beside it: with that control at zero the send alone is not heard, so choose the control. **GAIN** is the AMP of the preset (−24…+12 dB): for a part that stays low with its volume at the top, such as the played one. The choice is kept with the pad.
 - Drag up or down (**Shift** = fine), wheel or arrow keys. Double-click a fader: 100 %; the PAN: centre. Several fingers move several controls.
 - On the **DRUMS** pad they act on the part the drums play (10). Moving cutoff or resonance switches the filter on if it was off, as in the drum kit.
 - On the left: the filter of the selected part, the **MASTER** volume and its meter.
