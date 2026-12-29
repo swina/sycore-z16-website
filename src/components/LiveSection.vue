@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { BookOpen, Disc3, Keyboard, ListMusic, Maximize2, Mic } from 'lucide-vue-next';
 import { useZ16Store } from '../composables/useZ16Store';
+import VideoCard from './VideoCard.vue';
 
 const emit = defineEmits<{
   (e: 'open-guide', guide: 'performance' | 'launchkey'): void;
@@ -114,7 +115,21 @@ const demos = [
         </div>
       </dl>
 
-      <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <figure class="mt-10">
+        <VideoCard
+          id="PdvstNhmnCw"
+          title="A live performance without touching the mouse"
+          poster="/assets/video/performance.jpg"
+          length="3:16"
+        />
+        <figcaption class="mt-3 text-sm text-slate-400">
+          <span class="text-slate-200">A live performance without touching the mouse.</span>
+          Parts, stages, sounds and encoders of <em class="not-italic text-slate-300">Night Running</em>, all from a Novation Launchkey MK4.
+          The video is on YouTube, and loads when you start it.
+        </figcaption>
+      </figure>
+
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <figure v-for="screen in screens" :key="screen.id" class="overflow-hidden rounded-lg border border-slate-800 bg-[#0D1119]">
           <button
             type="button"
